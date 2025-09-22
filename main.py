@@ -16,6 +16,26 @@ import os
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+def calculate_confidence_level(fraud_probability: float) -> str:
+    """
+    Calculate confidence level based on fraud probability using improved 3-tier system.
+    
+    Args:
+        fraud_probability: Float between 0 and 1 representing fraud likelihood
+        
+    Returns:
+        'HIGH', 'MEDIUM', or 'LOW' confidence level
+    """
+    if fraud_probability < 0.25 or fraud_probability > 0.75:
+        # Clear cases - very low or very high fraud probability
+        return 'HIGH'
+    elif 0.35 <= fraud_probability <= 0.65:
+        # Uncertain middle ground - around 50/50
+        return 'MEDIUM' 
+    else:
+        # Moderate confidence areas - 0.25-0.35 and 0.65-0.75
+        return 'LOW'
+
 # Create Flask app with database configuration
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or "a secret key"
@@ -339,7 +359,7 @@ class FraudDetectionModel:
                 'is_fraud': is_fraud,
                 'category': category,
                 'reasons': reasons,
-                'confidence': 'HIGH' if abs(fraud_probability - 0.5) > 0.3 else 'MEDIUM'
+                'confidence': calculate_confidence_level(fraud_probability)
             }
             
             logger.info(f"Scored claim: {risk_score}% risk, category: {category}")
@@ -532,7 +552,7 @@ class InlandMarineRatingEngine:
                 "factor_breakdown": factor_scores,
                 "is_high_risk": is_high_risk,
                 "fraud_probability": fraud_probability,
-                "confidence": "HIGH" if abs(fraud_probability - 0.5) > 0.3 else "MEDIUM",
+                "confidence": calculate_confidence_level(fraud_probability),
                 "risk_reasons": risk_reasons,
                 "rating_summary": f"Inland Marine Rating: {total_score}/10 - {category} Risk"
             }
