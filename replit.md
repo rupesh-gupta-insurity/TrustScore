@@ -1,8 +1,8 @@
-# Insurance Fraud Detection Dashboard
+# TrustScore
 
 ## Overview
 
-This project is a Flask-based insurance fraud detection system that provides a comprehensive dashboard for analyzing and managing insurance claims, with specialized focus on inland marine insurance. The application uses both machine learning models for general fraud detection and specialized rating engines for Line of Business (LOB) specific risk assessment. The system provides an intuitive web interface for insurance professionals to review claims, submit new claims with LOB-specific forms, and analyze fraud patterns with LOB filtering capabilities.
+TrustScore is a Flask-based insurance fraud detection system that provides a comprehensive dashboard for analyzing and managing insurance claims, with specialized focus on inland marine insurance. The application uses both machine learning models for general fraud detection and specialized rating engines for Line of Business (LOB) specific risk assessment. The system provides an intuitive web interface for insurance professionals to review claims, submit new claims with LOB-specific forms, and analyze fraud patterns with LOB filtering capabilities.
 
 ## User Preferences
 
