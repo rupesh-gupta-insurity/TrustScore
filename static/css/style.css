@@ -482,18 +482,16 @@ body {
 
 .dashboard-cards {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto;
-    gap: 1.5rem;
-    max-width: 1000px;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 1rem;
+    max-width: 1400px;
     margin: 0 auto;
 }
 
 .score-card {
-    grid-column: span 2;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     border-radius: 1rem;
-    padding: 2rem;
+    padding: 1.5rem;
     color: white;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
     position: relative;
@@ -719,6 +717,13 @@ body {
 }
 
 /* Mobile Responsive */
+@media (max-width: 1024px) {
+    .dashboard-cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+}
+
 @media (max-width: 768px) {
     .dashboard-cards {
         grid-template-columns: 1fr;
@@ -726,7 +731,6 @@ body {
     }
     
     .score-card {
-        grid-column: span 1;
         padding: 1.5rem;
     }
     

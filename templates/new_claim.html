@@ -365,11 +365,21 @@ function updateConfidenceLevel(result) {
     const confidenceFill = document.getElementById('confidence-fill');
     const confidenceValue = document.getElementById('confidence-value');
     
-    let confidence = 0;
+    let confidence = 85; // Default confidence
+    
+    // Convert text confidence levels to percentage values
     if (result.confidence) {
-        confidence = parseInt(result.confidence.replace('%', ''));
-    } else {
-        confidence = 85; // Default confidence
+        const confidenceText = result.confidence.toUpperCase();
+        if (confidenceText === 'HIGH') {
+            confidence = 95;
+        } else if (confidenceText === 'MEDIUM') {
+            confidence = 75;
+        } else if (confidenceText === 'LOW') {
+            confidence = 55;
+        } else if (confidenceText.includes('%')) {
+            // If it's already a percentage, parse it
+            confidence = parseInt(confidenceText.replace('%', ''));
+        }
     }
     
     // Animate confidence bar
