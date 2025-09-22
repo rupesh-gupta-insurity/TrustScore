@@ -5,9 +5,12 @@
 
 {% block content %}
 <div class="form-container">
-    <div class="form-card">
-        <h2>Submit New Insurance Claim</h2>
+    <div class="two-column-form-card">
         <form id="new-claim-form" class="claim-form">
+            <div class="form-columns">
+                <!-- Left Column: Basic Claim Info -->
+                <div class="left-column">
+                    <h2>Submit New Insurance Claim</h2>
             <!-- Line of Business Selection -->
             <div class="form-group">
                 <label for="line-of-business">Line of Business</label>
@@ -37,91 +40,100 @@
                 <textarea id="description" name="description" rows="4"></textarea>
             </div>
             
-            <!-- Generic Claim Type (for non-inland marine) -->
-            <div id="generic-fields" class="lob-specific-fields" style="display: none;">
-                <div class="form-group">
-                    <label for="claim-type">Claim Type</label>
-                    <select id="claim-type" name="type">
-                        <option value="">Select claim type</option>
-                        <option value="Vehicle Collision">Vehicle Collision</option>
-                        <option value="Property Damage">Property Damage</option>
-                        <option value="Theft">Theft</option>
-                        <option value="Medical">Medical</option>
-                        <option value="Accidental Death">Accidental Death</option>
-                    </select>
+                
+                    <button type="submit" class="submit-btn">Submit Claim & Get Risk Assessment</button>
+                </div>
+                
+                <!-- Right Column: Risk Factors -->
+                <div class="right-column">
+                    <div id="risk-factors-section" class="risk-factors-container" style="display: none;">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Risk Factors</h3>
+                        
+                        <!-- Generic Claim Type (for non-inland marine) -->
+                        <div id="generic-fields" class="lob-specific-fields" style="display: none;">
+                            <div class="form-group">
+                                <label for="claim-type">Claim Type</label>
+                                <select id="claim-type" name="type">
+                                    <option value="">Select claim type</option>
+                                    <option value="Vehicle Collision">Vehicle Collision</option>
+                                    <option value="Property Damage">Property Damage</option>
+                                    <option value="Theft">Theft</option>
+                                    <option value="Medical">Medical</option>
+                                    <option value="Accidental Death">Accidental Death</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Inland Marine Specific Fields -->
+                        <div id="inland-marine-fields" class="lob-specific-fields" style="display: none;">
+                            <div class="form-group">
+                                <label for="type-of-goods">Type of Goods</label>
+                                <select id="type-of-goods" name="type_of_goods">
+                                    <option value="">Select type of goods</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Machinery">Machinery</option>
+                                    <option value="Art & Antiques">Art & Antiques</option>
+                                    <option value="Raw Materials">Raw Materials</option>
+                                    <option value="Pharmaceuticals">Pharmaceuticals</option>
+                                    <option value="Consumer Goods">Consumer Goods</option>
+                                    <option value="Construction Materials">Construction Materials</option>
+                                    <option value="Textiles">Textiles</option>
+                                    <option value="Food Products">Food Products</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="transportation-method">Transportation Method</label>
+                                <select id="transportation-method" name="transportation_method">
+                                    <option value="">Select transportation method</option>
+                                    <option value="Truck">Truck</option>
+                                    <option value="Rail">Rail</option>
+                                    <option value="Ship">Ship</option>
+                                    <option value="Air">Air</option>
+                                    <option value="Pipeline">Pipeline</option>
+                                    <option value="Intermodal">Intermodal</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="distance-covered">Distance Covered (miles)</label>
+                                <input type="number" id="distance-covered" name="distance_covered" min="0" placeholder="Enter distance">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="frequency-of-transit">Frequency of Transit</label>
+                                <select id="frequency-of-transit" name="frequency_of_transit">
+                                    <option value="">Select frequency</option>
+                                    <option value="Daily">Daily</option>
+                                    <option value="Weekly">Weekly</option>
+                                    <option value="Monthly">Monthly</option>
+                                    <option value="Quarterly">Quarterly</option>
+                                    <option value="Annual">Annual</option>
+                                    <option value="One-time">One-time</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="packaging-quality">Packaging Quality</label>
+                                <select id="packaging-quality" name="packaging_quality">
+                                    <option value="">Select packaging quality</option>
+                                    <option value="Excellent">Excellent</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Fair">Fair</option>
+                                    <option value="Poor">Poor</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="claims-history">Previous Claims Count</label>
+                                <input type="number" id="claims-history" name="claims_history" min="0" value="0" placeholder="Enter number of previous claims">
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            
-            <!-- Inland Marine Specific Fields -->
-            <div id="inland-marine-fields" class="lob-specific-fields" style="display: none;">
-                <div class="section-title">Inland Marine Risk Factors</div>
-                
-                <div class="form-group">
-                    <label for="type-of-goods">Type of Goods</label>
-                    <select id="type-of-goods" name="type_of_goods">
-                        <option value="">Select type of goods</option>
-                        <option value="Electronics">Electronics</option>
-                        <option value="Machinery">Machinery</option>
-                        <option value="Art & Antiques">Art & Antiques</option>
-                        <option value="Raw Materials">Raw Materials</option>
-                        <option value="Pharmaceuticals">Pharmaceuticals</option>
-                        <option value="Consumer Goods">Consumer Goods</option>
-                        <option value="Construction Materials">Construction Materials</option>
-                        <option value="Textiles">Textiles</option>
-                        <option value="Food Products">Food Products</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="transportation-method">Transportation Method</label>
-                    <select id="transportation-method" name="transportation_method">
-                        <option value="">Select transportation method</option>
-                        <option value="Truck">Truck</option>
-                        <option value="Rail">Rail</option>
-                        <option value="Ship">Ship</option>
-                        <option value="Air">Air</option>
-                        <option value="Pipeline">Pipeline</option>
-                        <option value="Intermodal">Intermodal</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="distance-covered">Distance Covered (miles)</label>
-                    <input type="number" id="distance-covered" name="distance_covered" min="0" placeholder="Enter distance">
-                </div>
-                
-                <div class="form-group">
-                    <label for="frequency-of-transit">Frequency of Transit</label>
-                    <select id="frequency-of-transit" name="frequency_of_transit">
-                        <option value="">Select frequency</option>
-                        <option value="Daily">Daily</option>
-                        <option value="Weekly">Weekly</option>
-                        <option value="Monthly">Monthly</option>
-                        <option value="Quarterly">Quarterly</option>
-                        <option value="Annual">Annual</option>
-                        <option value="One-time">One-time</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="packaging-quality">Packaging Quality</label>
-                    <select id="packaging-quality" name="packaging_quality">
-                        <option value="">Select packaging quality</option>
-                        <option value="Excellent">Excellent</option>
-                        <option value="Good">Good</option>
-                        <option value="Fair">Fair</option>
-                        <option value="Poor">Poor</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="claims-history">Previous Claims Count</label>
-                    <input type="number" id="claims-history" name="claims_history" min="0" value="0" placeholder="Enter number of previous claims">
-                </div>
-            </div>
-            
-            <button type="submit" class="submit-btn">Submit Claim & Get Risk Assessment</button>
         </form>
+        
         
         <div id="risk-result" class="risk-result" style="display: none;">
             <h3>Risk Assessment Result</h3>
@@ -138,16 +150,22 @@
 // Handle LOB selection changes
 document.getElementById('line-of-business').addEventListener('change', function() {
     const lob = this.value;
+    const riskFactorsSection = document.getElementById('risk-factors-section');
     const inlandMarineFields = document.getElementById('inland-marine-fields');
     const genericFields = document.getElementById('generic-fields');
     
     if (lob === 'inland_marine') {
+        riskFactorsSection.style.display = 'block';
+        riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
         inlandMarineFields.style.display = 'block';
         genericFields.style.display = 'none';
     } else if (lob) {
+        riskFactorsSection.style.display = 'block';
+        riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
         inlandMarineFields.style.display = 'none';
         genericFields.style.display = 'block';
     } else {
+        riskFactorsSection.style.display = 'none';
         inlandMarineFields.style.display = 'none';
         genericFields.style.display = 'none';
     }
@@ -260,7 +278,91 @@ function displayRiskResult(result, lob) {
         }
     }
     
-    recommendationElement.innerHTML = recommendation;
+    // Use safe DOM manipulation to prevent XSS
+    recommendationElement.innerHTML = ''; // Clear first
+    
+    if (lob === 'inland_marine') {
+        // Create elements safely without innerHTML
+        const summaryEl = document.createElement('strong');
+        summaryEl.textContent = result.rating_summary;
+        recommendationElement.appendChild(summaryEl);
+        recommendationElement.appendChild(document.createElement('br'));
+        recommendationElement.appendChild(document.createElement('br'));
+        
+        const categoryEl = document.createElement('strong');
+        categoryEl.textContent = `PREMIUM CATEGORY: ${result.premium_category} (${result.confidence} confidence)`;
+        recommendationElement.appendChild(categoryEl);
+        recommendationElement.appendChild(document.createElement('br'));
+        recommendationElement.appendChild(document.createElement('br'));
+        
+        // Factor breakdown
+        if (result.factor_breakdown) {
+            const factorTitle = document.createElement('strong');
+            factorTitle.textContent = 'RISK FACTOR ANALYSIS:';
+            recommendationElement.appendChild(factorTitle);
+            recommendationElement.appendChild(document.createElement('br'));
+            
+            Object.entries(result.factor_breakdown).forEach(([factor, data]) => {
+                const factorName = factor.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+                const factorEl = document.createTextNode(`• ${factorName}: ${data.value} (Score: ${data.risk_score}, Weight: ${(data.weight * 100)}%)`);
+                recommendationElement.appendChild(factorEl);
+                recommendationElement.appendChild(document.createElement('br'));
+            });
+            recommendationElement.appendChild(document.createElement('br'));
+        }
+        
+        const indicatorsTitle = document.createElement('strong');
+        indicatorsTitle.textContent = 'KEY RISK INDICATORS:';
+        recommendationElement.appendChild(indicatorsTitle);
+        recommendationElement.appendChild(document.createElement('br'));
+        
+        result.reasons.forEach(reason => {
+            const reasonEl = document.createTextNode(`• ${reason}`);
+            recommendationElement.appendChild(reasonEl);
+            recommendationElement.appendChild(document.createElement('br'));
+        });
+        
+        const actionTitle = document.createElement('strong');
+        actionTitle.textContent = 'ACTION:';
+        recommendationElement.appendChild(document.createElement('br'));
+        recommendationElement.appendChild(actionTitle);
+        
+        let actionText = '';
+        if (result.is_fraud) {
+            actionText = ' High-risk claim requires detailed investigation and additional documentation.';
+        } else if (result.premium_category === 'Medium') {
+            actionText = ' Standard processing with routine verification recommended.';
+        } else {
+            actionText = ' Low-risk claim can proceed through expedited processing.';
+        }
+        const actionEl = document.createTextNode(actionText);
+        recommendationElement.appendChild(actionEl);
+        
+    } else {
+        // Display generic results safely
+        const categoryEl = document.createTextNode(`CATEGORY: ${result.category} (${result.confidence} confidence)`);
+        recommendationElement.appendChild(categoryEl);
+        recommendationElement.appendChild(document.createElement('br'));
+        recommendationElement.appendChild(document.createElement('br'));
+        
+        const reasonsTitle = document.createTextNode('REASONS:');
+        recommendationElement.appendChild(reasonsTitle);
+        recommendationElement.appendChild(document.createElement('br'));
+        
+        result.reasons.forEach(reason => {
+            const reasonEl = document.createTextNode(`• ${reason}`);
+            recommendationElement.appendChild(reasonEl);
+            recommendationElement.appendChild(document.createElement('br'));
+        });
+        
+        const actionText = result.is_fraud 
+            ? 'ACTION: This claim requires immediate investigation before approval.'
+            : 'ACTION: This claim can proceed through normal processing.';
+        recommendationElement.appendChild(document.createElement('br'));
+        const actionEl = document.createTextNode(actionText);
+        recommendationElement.appendChild(actionEl);
+    }
+    
     resultDiv.style.display = 'block';
     
     // Scroll to results
@@ -268,136 +370,5 @@ function displayRiskResult(result, lob) {
 }
 </script>
 
-<style>
-.form-container {
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-.form-card {
-    background: white;
-    padding: 2rem;
-    border-radius: 0.75rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.form-card h2 {
-    margin-bottom: 1.5rem;
-    color: #1e293b;
-}
-
-.claim-form {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-}
-
-.form-group label {
-    font-weight: 500;
-    margin-bottom: 0.5rem;
-    color: #374151;
-}
-
-.form-group input,
-.form-group select,
-.form-group textarea {
-    padding: 0.75rem;
-    border: 1px solid #d1d5db;
-    border-radius: 0.5rem;
-    font-size: 1rem;
-}
-
-.submit-btn {
-    background: #3b82f6;
-    color: white;
-    border: none;
-    padding: 1rem;
-    border-radius: 0.5rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.submit-btn:hover {
-    background: #2563eb;
-}
-
-.risk-result {
-    margin-top: 2rem;
-    padding: 1.5rem;
-    background: #f8fafc;
-    border-radius: 0.5rem;
-    border: 1px solid #e2e8f0;
-}
-
-.section-title {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #1e293b;
-    margin: 1.5rem 0 1rem 0;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid #3b82f6;
-}
-
-.lob-specific-fields {
-    border: 1px solid #e2e8f0;
-    border-radius: 0.5rem;
-    padding: 1rem;
-    margin-top: 1rem;
-    background: #fafbfc;
-}
-
-.form-group {
-    margin-bottom: 1rem;
-}
-
-.risk-value.medium {
-    background: #fef3c7;
-    color: #d97706;
-    padding: 0.5rem 1rem;
-    border-radius: 0.25rem;
-    font-weight: 700;
-}
-
-.risk-score-display {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1rem;
-}
-
-.risk-value.high {
-    background: #fef2f2;
-    color: #dc2626;
-    padding: 0.5rem 1rem;
-    border-radius: 0.25rem;
-    font-weight: 700;
-}
-
-.risk-value.medium {
-    background: #fef3c7;
-    color: #d97706;
-    padding: 0.5rem 1rem;
-    border-radius: 0.25rem;
-    font-weight: 700;
-}
-
-.risk-value.low {
-    background: #f0fdf4;
-    color: #16a34a;
-    padding: 0.5rem 1rem;
-    border-radius: 0.25rem;
-    font-weight: 700;
-}
-
-.risk-recommendation {
-    font-weight: 500;
-    color: #374151;
-}
-</style>
+<!-- All styles moved to static/css/style.css for better organization -->
 {% endblock %}
