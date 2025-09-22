@@ -109,6 +109,52 @@
                             <div class="details-grid-modern">
                                 <div class="detail-hero-card">
                                     <div class="hero-risk-display">
+                                        {% if claim.rating_score is not none %}
+                                        <div class="weighted-score-gauge">
+                                            <svg width="140" height="90" viewBox="0 0 140 90" class="semi-circular-gauge">
+                                                <defs>
+                                                    <linearGradient id="weightedGradient{{ loop.index }}">
+                                                        {% if claim.rating_score >= 6.7 %}
+                                                        <stop offset="0%" stop-color="#dc2626"/>
+                                                        <stop offset="100%" stop-color="#f87171"/>
+                                                        {% elif claim.rating_score >= 3.4 %}
+                                                        <stop offset="0%" stop-color="#f59e0b"/>
+                                                        <stop offset="100%" stop-color="#fbbf24"/>
+                                                        {% else %}
+                                                        <stop offset="0%" stop-color="#16a34a"/>
+                                                        <stop offset="100%" stop-color="#4ade80"/>
+                                                        {% endif %}
+                                                    </linearGradient>
+                                                </defs>
+                                                <!-- Background semi-circle -->
+                                                <path d="M 20 70 A 50 50 0 0 1 120 70" stroke="#e5e7eb" stroke-width="12" fill="none"></path>
+                                                <!-- Progress semi-circle -->
+                                                <path d="M 20 70 A 50 50 0 0 1 120 70" 
+                                                      stroke="url(#weightedGradient{{ loop.index }})" 
+                                                      stroke-width="12" 
+                                                      fill="none" 
+                                                      stroke-linecap="round" 
+                                                      class="weighted-gauge-progress"
+                                                      stroke-dasharray="157.08" 
+                                                      stroke-dashoffset="{{ 157.08 - (claim.rating_score / 10 * 157.08) }}">
+                                                </path>
+                                                <!-- Score text -->
+                                                <text x="70" y="50" text-anchor="middle" class="weighted-score-number">{{ "%.2f"|format(claim.rating_score) }}</text>
+                                                <text x="70" y="65" text-anchor="middle" class="weighted-score-label">/10</text>
+                                            </svg>
+                                            <div class="weighted-score-details">
+                                                <span class="weighted-score-title">TOTAL WEIGHTED SCORE</span>
+                                                {% if claim.premium_category %}
+                                                <div class="risk-classification-section">
+                                                    <span class="classification-subtitle">RISK CLASSIFICATION</span>
+                                                    <div class="risk-badge {{ claim.premium_category.lower() }}-risk">
+                                                        {{ claim.premium_category|upper }} RISK
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% else %}
                                         <div class="large-risk-gauge">
                                             <svg width="120" height="120" viewBox="0 0 120 120">
                                                 <defs>
@@ -134,6 +180,7 @@
                                                 <text x="60" y="75" text-anchor="middle" class="gauge-text">Risk Score</text>
                                             </svg>
                                         </div>
+                                        {% endif %}
                                         <div class="hero-status-grid">
                                             <div class="status-metric">
                                                 <div class="metric-icon {% if claim.is_fraud %}fraud-bg{% else %}safe-bg{% endif %}">
@@ -323,6 +370,15 @@ function toggleDetails(claimId) {
                 setTimeout(() => {
                     gauge.style.strokeDashoffset = originalOffset;
                 }, 300);
+            });
+            
+            // Animate weighted gauge progress
+            detailsRow.querySelectorAll('.weighted-gauge-progress').forEach(gauge => {
+                const originalOffset = gauge.getAttribute('stroke-dashoffset');
+                gauge.style.strokeDashoffset = '157.08';
+                setTimeout(() => {
+                    gauge.style.strokeDashoffset = originalOffset;
+                }, 400);
             });
             
             // Smooth scroll to details
@@ -1446,6 +1502,105 @@ document.addEventListener('DOMContentLoaded', function() {
 /* Additional transition for gauge SVG circles */
 .gauge-progress {
     transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Weighted Score Gauge Styling */
+.weighted-score-gauge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-radius: 1rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    min-width: 200px;
+}
+
+.semi-circular-gauge {
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+    margin-bottom: 1rem;
+}
+
+.weighted-gauge-progress {
+    transition: stroke-dashoffset 2s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: weightedGaugeLoad 2s ease-out;
+}
+
+@keyframes weightedGaugeLoad {
+    0% {
+        stroke-dashoffset: 157.08;
+    }
+}
+
+.weighted-score-number {
+    font-size: 1.75rem;
+    font-weight: 700;
+    fill: #1f2937;
+}
+
+.weighted-score-label {
+    font-size: 1rem;
+    font-weight: 500;
+    fill: #6b7280;
+}
+
+.weighted-score-details {
+    text-align: center;
+    width: 100%;
+}
+
+.weighted-score-title {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+}
+
+.risk-classification-section {
+    margin-top: 1rem;
+}
+
+.classification-subtitle {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+.risk-badge {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    border: 2px solid;
+}
+
+.risk-badge.low-risk {
+    background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+    color: #166534;
+    border-color: #22c55e;
+}
+
+.risk-badge.medium-risk {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #92400e;
+    border-color: #f59e0b;
+}
+
+.risk-badge.high-risk {
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    color: #991b1b;
+    border-color: #ef4444;
 }
 
 /* Visual Score Gauge Styling */
