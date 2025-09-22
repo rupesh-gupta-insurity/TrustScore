@@ -398,39 +398,49 @@ body {
 
 /* Form Container Updates */
 .form-container {
-    margin: 0;
-    padding: 1rem;
+    margin: 2rem auto;
+    padding: 2rem;
+    max-width: 800px;
 }
 
 .form-card {
     background: white;
-    padding: 2rem;
-    border-radius: 0.75rem;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    padding: 3rem;
+    border-radius: 1rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.form-card h2 {
+    margin-bottom: 2rem;
+    color: #1e293b;
+    font-size: 1.5rem;
+    font-weight: 700;
 }
 
 /* Form Styles */
 .form-group {
-    margin-bottom: 1.25rem;
+    margin-bottom: 2rem;
 }
 
 .form-group label {
     display: block;
     font-weight: 600;
     color: #374151;
-    margin-bottom: 0.5rem;
-    font-size: 0.875rem;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
     width: 100%;
-    padding: 0.75rem;
-    border: 1px solid #d1d5db;
-    border-radius: 0.5rem;
+    padding: 1rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 0.75rem;
     font-size: 1rem;
-    transition: border-color 0.2s;
+    transition: all 0.2s;
+    background-color: #fafbfc;
 }
 
 .form-group input:focus,
@@ -438,28 +448,71 @@ body {
 .form-group textarea:focus {
     outline: none;
     border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    background-color: white;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    transform: translateY(-1px);
 }
 
 .submit-btn {
     background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
     color: white;
     border: none;
-    padding: 0.875rem 1.5rem;
-    border-radius: 0.5rem;
+    padding: 1.25rem 2rem;
+    border-radius: 0.75rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
     width: 100%;
-    margin-top: 1.5rem;
+    margin-top: 2.5rem;
     box-shadow: 0 4px 6px rgba(59, 130, 246, 0.2);
-    font-size: 1rem;
+    font-size: 1.125rem;
 }
 
 .submit-btn:hover {
     background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
     transform: translateY(-1px);
     box-shadow: 0 6px 8px rgba(59, 130, 246, 0.3);
+}
+
+/* Risk Factors Section */
+#risk-factors-section {
+    margin-top: 2.5rem;
+    padding: 2rem;
+    background-color: #f8fafc;
+    border-radius: 1rem;
+    border: 2px solid #e2e8f0;
+}
+
+#risk-factors-section h3 {
+    margin-bottom: 1.5rem;
+    color: #1e293b;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+/* LOB-specific Fields */
+#inland-marine-fields,
+#generic-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    #inland-marine-fields,
+    #generic-fields {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-container {
+        padding: 1rem;
+        margin: 1rem;
+    }
+    
+    .form-card {
+        padding: 2rem;
+    }
 }
 
 /* Dashboard-Style Risk Assessment Results */
