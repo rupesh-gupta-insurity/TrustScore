@@ -8,6 +8,9 @@
         <select id="line-of-business" class="filter-select" onchange="filterByLOB(this.value)">
             <option value="all" {% if selected_lob == 'all' %}selected{% endif %}>All Lines of Business</option>
             <option value="inland_marine" {% if selected_lob == 'inland_marine' %}selected{% endif %}>Inland Marine</option>
+            <option value="general_liability" {% if selected_lob == 'general_liability' %}selected{% endif %}>General Liability</option>
+            <option value="commercial_property" {% if selected_lob == 'commercial_property' %}selected{% endif %}>Commercial Property</option>
+            <option value="commercial_package" {% if selected_lob == 'commercial_package' %}selected{% endif %}>Commercial Package</option>
             <option value="auto" {% if selected_lob == 'auto' %}selected{% endif %}>Auto Insurance</option>
             <option value="property" {% if selected_lob == 'property' %}selected{% endif %}>Property Insurance</option>
             <option value="life" {% if selected_lob == 'life' %}selected{% endif %}>Life Insurance</option>
