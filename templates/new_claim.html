@@ -145,67 +145,39 @@
                     <div class="card-header">
                         <h4>Overall Risk Score</h4>
                     </div>
-                    <div class="gauge-container">
-                        <div class="semicircular-gauge">
-                            <svg class="gauge-svg" viewBox="0 0 200 120">
-                                <!-- Background arc -->
-                                <path d="M 20 100 A 80 80 0 0 1 180 100" 
-                                      fill="none" 
-                                      stroke="#e2e8f0" 
-                                      stroke-width="8" 
-                                      stroke-linecap="round" />
-                                <!-- Risk zones -->
-                                <path d="M 20 100 A 80 80 0 0 1 100 20" 
-                                      fill="none" 
-                                      stroke="#10b981" 
-                                      stroke-width="8" 
-                                      stroke-linecap="round" 
-                                      class="gauge-low" />
-                                <path d="M 100 20 A 80 80 0 0 1 180 100" 
-                                      fill="none" 
-                                      stroke="#f59e0b" 
-                                      stroke-width="8" 
-                                      stroke-linecap="round" 
-                                      class="gauge-medium" />
-                                <path d="M 140 40 A 80 80 0 0 1 180 100" 
-                                      fill="none" 
-                                      stroke="#ef4444" 
-                                      stroke-width="8" 
-                                      stroke-linecap="round" 
-                                      class="gauge-high" />
-                                <!-- Needle -->
-                                <line x1="100" y1="100" x2="100" y2="30" 
-                                      stroke="#374151" 
-                                      stroke-width="3" 
-                                      stroke-linecap="round" 
-                                      class="gauge-needle" 
-                                      transform-origin="100 100" />
-                                <!-- Center dot -->
-                                <circle cx="100" cy="100" r="4" fill="#374151" />
-                            </svg>
-                        </div>
+                    <div class="progress-container">
                         <div class="score-display">
                             <div id="risk-score-value" class="main-score">0.0</div>
                             <div id="risk-category" class="score-category">Calculating...</div>
                         </div>
+                        <div class="progress-wrapper">
+                            <div class="progress-segments">
+                                <div class="segment low-segment">
+                                    <span class="segment-label">Low Risk</span>
+                                    <span class="segment-range">0-4</span>
+                                </div>
+                                <div class="segment medium-segment">
+                                    <span class="segment-label">Medium Risk</span>
+                                    <span class="segment-range">4-7</span>
+                                </div>
+                                <div class="segment high-segment">
+                                    <span class="segment-label">High Risk</span>
+                                    <span class="segment-range">7-10</span>
+                                </div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-bg">
+                                    <div class="zone low-zone"></div>
+                                    <div class="zone medium-zone"></div>
+                                    <div class="zone high-zone"></div>
+                                </div>
+                                <div id="progress-fill" class="progress-fill"></div>
+                                <div id="progress-indicator" class="progress-indicator"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Confidence Card -->
-                <div class="confidence-card">
-                    <div class="card-header">
-                        <h4>Confidence Level</h4>
-                    </div>
-                    <div class="confidence-content">
-                        <div class="confidence-bar-container">
-                            <div class="confidence-bar">
-                                <div id="confidence-fill" class="confidence-fill"></div>
-                            </div>
-                        </div>
-                        <div id="confidence-value" class="confidence-value">0%</div>
-                        <div class="confidence-label">Assessment Accuracy</div>
-                    </div>
-                </div>
 
                 <!-- Risk Factors Card -->
                 <div class="factors-card">
@@ -318,8 +290,6 @@ function displayRiskResult(result, lob) {
     // Update main score and animate gauge
     updateMainScore(result, lob);
     
-    // Update confidence level
-    updateConfidenceLevel(result);
     
     // Update risk factors breakdown
     updateFactorsBreakdown(result, lob);
@@ -334,7 +304,8 @@ function displayRiskResult(result, lob) {
 function updateMainScore(result, lob) {
     const scoreValueEl = document.getElementById('risk-score-value');
     const categoryEl = document.getElementById('risk-category');
-    const needle = document.querySelector('.gauge-needle');
+    const progressFill = document.getElementById('progress-fill');
+    const progressIndicator = document.getElementById('progress-indicator');
     
     let score, category;
     
@@ -354,44 +325,23 @@ function updateMainScore(result, lob) {
         categoryEl.textContent = category;
     }, 1000);
     
-    // Animate gauge needle
-    const needleAngle = (score / 10) * 180 - 90; // Convert to -90 to 90 degrees
+    // Animate progress bar fill
+    const fillPercentage = (score / 10) * 100; // Convert to percentage
     setTimeout(() => {
-        needle.style.transform = `rotate(${needleAngle}deg)`;
+        progressFill.style.width = `${fillPercentage}%`;
+        progressIndicator.style.left = `${fillPercentage}%`;
+        
+        // Update progress fill color based on risk level
+        if (score < 4) {
+            progressFill.style.backgroundColor = '#10b981'; // Green for low risk
+        } else if (score < 7) {
+            progressFill.style.backgroundColor = '#f59e0b'; // Yellow for medium risk  
+        } else {
+            progressFill.style.backgroundColor = '#ef4444'; // Red for high risk
+        }
     }, 500);
 }
 
-function updateConfidenceLevel(result) {
-    const confidenceFill = document.getElementById('confidence-fill');
-    const confidenceValue = document.getElementById('confidence-value');
-    
-    let confidence = 85; // Default confidence
-    
-    // Convert text confidence levels to percentage values
-    if (result.confidence) {
-        const confidenceText = result.confidence.toUpperCase();
-        if (confidenceText === 'HIGH') {
-            confidence = 95;
-        } else if (confidenceText === 'MEDIUM') {
-            confidence = 75;
-        } else if (confidenceText === 'LOW') {
-            confidence = 55;
-        } else if (confidenceText.includes('%')) {
-            // If it's already a percentage, parse it
-            confidence = parseInt(confidenceText.replace('%', ''));
-        }
-    }
-    
-    // Animate confidence bar
-    setTimeout(() => {
-        confidenceFill.style.width = `${confidence}%`;
-    }, 800);
-    
-    // Animate confidence counter
-    setTimeout(() => {
-        animateCounter(confidenceValue, confidence, 0, '%');
-    }, 800);
-}
 
 function updateFactorsBreakdown(result, lob) {
     const factorsContent = document.getElementById('factors-content');

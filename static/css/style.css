@@ -482,9 +482,9 @@ body {
 
 .dashboard-cards {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    gap: 1rem;
-    max-width: 1400px;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5rem;
+    max-width: 1200px;
     margin: 0 auto;
 }
 
@@ -509,7 +509,7 @@ body {
     animation: shimmer 3s infinite;
 }
 
-.confidence-card, .factors-card, .recommendations-card {
+.factors-card, .recommendations-card {
     background: white;
     border-radius: 1rem;
     padding: 1.5rem;
@@ -518,7 +518,7 @@ body {
     transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.confidence-card:hover, .factors-card:hover, .recommendations-card:hover {
+.factors-card:hover, .recommendations-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
 }
@@ -538,30 +538,109 @@ body {
     font-size: 1.25rem;
 }
 
-/* Semicircular Gauge */
-.gauge-container {
+/* Progress Bar Container */
+.progress-container {
     display: flex;
     flex-direction: column;
     align-items: center;
     position: relative;
     z-index: 1;
+    gap: 1.5rem;
 }
 
-.semicircular-gauge {
-    width: 200px;
-    height: 120px;
-    margin-bottom: 1rem;
-}
-
-.gauge-svg {
+.progress-wrapper {
     width: 100%;
-    height: 100%;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    max-width: 280px;
 }
 
-.gauge-needle {
-    transition: transform 2s cubic-bezier(0.4, 0, 0.2, 1);
-    transform-origin: 100px 100px;
+/* Progress Bar Segments */
+.progress-segments {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.segment {
+    text-align: center;
+    flex: 1;
+}
+
+.segment-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 0.25rem;
+}
+
+.segment-range {
+    display: block;
+    font-size: 0.6rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Progress Track */
+.progress-track {
+    position: relative;
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.progress-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.zone {
+    height: 100%;
+    flex: 1;
+}
+
+.low-zone {
+    background: linear-gradient(90deg, #dcfce7, #bbf7d0);
+}
+
+.medium-zone {
+    background: linear-gradient(90deg, #fef3c7, #fed7aa);
+}
+
+.high-zone {
+    background: linear-gradient(90deg, #fecaca, #fca5a5);
+}
+
+.progress-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0%;
+    background: #10b981;
+    border-radius: 6px;
+    transition: width 2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+    z-index: 2;
+}
+
+.progress-indicator {
+    position: absolute;
+    top: -2px;
+    left: 0%;
+    width: 16px;
+    height: 16px;
+    background: white;
+    border: 3px solid #10b981;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    transform: translateX(-50%);
+    transition: left 2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s ease;
+    z-index: 3;
 }
 
 .score-display {
@@ -582,47 +661,6 @@ body {
     color: rgba(255, 255, 255, 0.9);
 }
 
-/* Confidence Bar */
-.confidence-content {
-    text-align: center;
-}
-
-.confidence-bar-container {
-    width: 100%;
-    height: 12px;
-    background: #f1f5f9;
-    border-radius: 6px;
-    overflow: hidden;
-    margin-bottom: 1rem;
-}
-
-.confidence-bar {
-    width: 100%;
-    height: 100%;
-    position: relative;
-}
-
-.confidence-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #10b981, #34d399);
-    border-radius: 6px;
-    width: 0%;
-    transition: width 2s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
-}
-
-.confidence-value {
-    font-size: 2rem;
-    font-weight: 700;
-    color: #10b981;
-    margin-bottom: 0.25rem;
-}
-
-.confidence-label {
-    font-size: 0.875rem;
-    color: #64748b;
-    font-weight: 500;
-}
 
 /* Factors Content */
 .factors-content {
@@ -719,8 +757,9 @@ body {
 /* Mobile Responsive */
 @media (max-width: 1024px) {
     .dashboard-cards {
-        grid-template-columns: 1fr 1fr;
-        gap: 1rem;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+        max-width: 600px;
     }
 }
 
