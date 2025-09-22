@@ -2,7 +2,7 @@
 
 ## Overview
 
-This project is a Flask-based insurance fraud detection system that provides a comprehensive dashboard for analyzing and managing insurance claims. The application uses machine learning models to assess fraud risk in real-time and provides an intuitive web interface for insurance professionals to review claims, submit new claims, and analyze fraud patterns. The system features an in-memory data store for demonstration purposes and includes multiple views for claim management, analytics, and risk assessment.
+This project is a Flask-based insurance fraud detection system that provides a comprehensive dashboard for analyzing and managing insurance claims, with specialized focus on inland marine insurance. The application uses both machine learning models for general fraud detection and specialized rating engines for Line of Business (LOB) specific risk assessment. The system provides an intuitive web interface for insurance professionals to review claims, submit new claims with LOB-specific forms, and analyze fraud patterns with LOB filtering capabilities.
 
 ## User Preferences
 
@@ -18,23 +18,37 @@ Preferred communication style: Simple, everyday language.
 - **Responsive Design**: Grid-based layouts for metrics, tables, and charts
 
 ### Backend Architecture
-- **Web Framework**: Flask with RESTful API endpoints
+- **Web Framework**: Flask with RESTful API endpoints including LOB-specific scoring
 - **Data Processing**: Pandas and NumPy for data manipulation and analysis
-- **Machine Learning**: Scikit-learn with RandomForestClassifier for fraud detection
-- **Data Storage**: In-memory ClaimsDataStore class (designed for easy database migration)
+- **Machine Learning**: Scikit-learn with RandomForestClassifier for general fraud detection
+- **LOB Rating Engines**: Specialized InlandMarineRatingEngine with weighted risk factor analysis
+- **Data Storage**: In-memory ClaimsDataStore class with LOB filtering capabilities
 - **Logging**: Python logging module for application monitoring
 - **Model Persistence**: Joblib for saving and loading trained ML models
 
 ### Core Components
-- **Claims Management**: CRUD operations for insurance claims with risk scoring
-- **Fraud Detection Engine**: Real-time risk assessment using machine learning algorithms
-- **Analytics Dashboard**: Metrics visualization and trend analysis
-- **Form Processing**: Dynamic claim submission with immediate risk evaluation
+- **Claims Management**: CRUD operations for insurance claims with both ML fraud scoring and LOB-specific risk assessment
+- **Fraud Detection Engine**: Real-time risk assessment using machine learning algorithms for general claims
+- **Inland Marine Rating Engine**: Specialized weighted risk scoring based on 6 factors (type of goods: 0.2, transportation method: 0.15, distance: 0.15, frequency: 0.15, packaging quality: 0.2, claims history: 0.15)
+- **Analytics Dashboard**: Metrics visualization with LOB filtering and trend analysis
+- **Form Processing**: Dynamic LOB-specific claim forms with immediate risk evaluation
+- **LOB Management**: Line of Business filtering and specialized workflows for different insurance types
 
 ### Data Architecture
-- **Claims Entity**: Structured claim objects with ID, claimant info, type, amount, dates, and risk scores
-- **Risk Scoring**: Multi-factor risk assessment with probability calculations
+- **Claims Entity**: Structured claim objects with ID, claimant info, LOB type, amount, dates, and multiple risk scores (ML fraud score and LOB-specific rating score)
+- **Risk Scoring**: Multi-layered risk assessment including ML probability calculations and specialized LOB rating engines
+- **LOB-Specific Fields**: Inland marine claims include type_of_goods, transportation_method, distance_covered, frequency_of_transit, packaging_quality, and claims_history
+- **Premium Categorization**: Automatic classification into Low/Medium/High risk categories based on weighted scoring
 - **Status Management**: Claim lifecycle tracking (Under Review, Approved, Denied, etc.)
+
+## Recent Changes
+
+### September 22, 2025
+- **Implemented Inland Marine Rating Engine**: Built specialized rating system with weighted risk factors based on 6 key parameters
+- **Added LOB-Specific Forms**: Created dynamic claim submission forms that show/hide fields based on Line of Business selection
+- **Enhanced Dashboard**: Added LOB filtering capabilities with metrics specific to inland marine and other insurance lines
+- **API Expansion**: Added LOB-specific endpoints (`/api/score-claim/<lob>`) for specialized claim scoring
+- **Risk Categorization**: Implemented Low/Medium/High premium categories with proper threshold alignment (≥4.1 Medium, ≥7.1 High)
 
 ## External Dependencies
 
