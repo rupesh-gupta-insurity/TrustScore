@@ -45,13 +45,17 @@ Preferred communication style: Simple, everyday language.
 
 ### September 22, 2025
 - **Implemented PostgreSQL Database Integration**: Full database persistence with Flask-SQLAlchemy for all claim data, risk assessments, and LOB-specific information
-- **Added LOB-to-Claim-Type Mapping**: Automatic mapping of Line of Business selections to appropriate claim types (Inland Marine→Marine Cargo Damage, Auto→Vehicle Collision, etc.)
-- **Implemented Inland Marine Rating Engine**: Built specialized rating system with weighted risk factors based on 6 key parameters
+- **Added LOB-to-Claim-Type Mapping**: Automatic mapping of Line of Business selections to appropriate claim types (Inland Marine→Marine Cargo Damage, General Liability→General Liability Claim, etc.)
+- **Implemented Multiple Specialized Rating Engines**: 
+  - **Inland Marine Rating Engine**: 6 key parameters (type of goods, transportation method, distance, frequency, packaging, claims history)
+  - **General Liability Rating Engine**: 5 risk factors (business type, premises condition, customer traffic, safety measures, claims history)
+  - **Commercial Property Rating Engine**: 8 comprehensive factors (construction type, occupancy, protection level, exposure level, property value, location risk, claims history, business type)
+  - **Commercial Package Rating Engine**: 10 multi-coverage factors (building construction, location risk, fire protection, business type, customer traffic, claims history, business interruption, crime coverage factors)
 - **Added LOB-Specific Forms**: Created dynamic claim submission forms that show/hide fields based on Line of Business selection
-- **Enhanced Dashboard**: Added LOB filtering capabilities with metrics specific to inland marine and other insurance lines
-- **API Expansion**: Added LOB-specific endpoints (`/api/score-claim/<lob>`) for specialized claim scoring with proper claim type assignment
-- **Risk Categorization**: Implemented Low/Medium/High premium categories with proper threshold alignment (≥4.1 Medium, ≥7.1 High)
-- **Database Persistence**: Claims survive server restarts with complete risk factor breakdowns and confidence levels stored as JSON
+- **Enhanced Dashboard**: Added LOB filtering capabilities with metrics specific to inland marine, general liability, commercial property, commercial package, and other insurance lines
+- **API Expansion**: Added LOB-specific endpoints (`/api/score-claim/<lob>`) for specialized claim scoring supporting all four insurance types with proper claim type assignment
+- **Risk Categorization**: Implemented Low/Medium/High premium categories with proper threshold alignment (≥4.1 Medium, ≥7.1 High) across all insurance types
+- **Database Persistence**: Claims survive server restarts with complete risk factor breakdowns and confidence levels stored as JSON for all supported insurance types
 
 ## External Dependencies
 
