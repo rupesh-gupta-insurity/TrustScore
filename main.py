@@ -739,7 +739,7 @@ def score_claim_lob(lob_type):
             claim_data['lob'] = 'inland_marine'
             claim_data['type'] = data_store.get_claim_type_for_lob('inland_marine')
             claim_data['rating_score'] = rating_result['total_score']
-            claim_data['risk_score'] = rating_result['total_score']  # Map rating_score to risk_score for database
+            claim_data['risk_score'] = int((rating_result['total_score'] / 10.0) * 100)  # Convert 0-10 scale to 0-100 percentage for consistent display
             claim_data['premium_category'] = rating_result['premium_category']
             claim_data['factor_breakdown'] = rating_result['factor_breakdown']
             claim_data['is_fraud'] = rating_result['is_high_risk']
