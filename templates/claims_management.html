@@ -77,19 +77,6 @@
                                 </div>
                             </div>
                             <div class="risk-details-enhanced">
-                                <div class="status-badges">
-                                    <span class="status-chip category {% if claim.is_fraud %}fraud{% else %}legitimate{% endif %}">
-                                        {{ claim.category or 'N/A' }}
-                                    </span>
-                                    <span class="status-chip confidence">
-                                        {{ claim.confidence or 'N/A' }}
-                                    </span>
-                                    {% if claim.premium_category %}
-                                    <span class="status-chip premium">
-                                        {{ claim.premium_category }}
-                                    </span>
-                                    {% endif %}
-                                </div>
                             </div>
                         </div>
                     </td>
