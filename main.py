@@ -55,81 +55,8 @@ class Claim:
 # In-memory data store for claims (replace with database in production)
 class ClaimsDataStore:
     def __init__(self):
-        self.claims = [
-            {
-                'id': 'CLM-2024-001',
-                'claimant': 'John Smith',
-                'type': 'Vehicle Collision',
-                'amount': 15000,
-                'date': '2024-01-15',
-                'status': 'Under Review',
-                'risk_score': 85,
-                'is_fraud': True,
-                'fraud_probability': 0.85,
-                'reasons': ['High claim amount', 'Recent policy inception']
-            },
-            {
-                'id': 'CLM-2024-002',
-                'claimant': 'Sarah Johnson',
-                'type': 'Property Damage',
-                'amount': 8500,
-                'date': '2024-01-20',
-                'status': 'Approved',
-                'risk_score': 23,
-                'is_fraud': False,
-                'fraud_probability': 0.23,
-                'reasons': ['Standard claim amount', 'Long policy history']
-            },
-            {
-                'id': 'CLM-2024-003',
-                'claimant': 'Michael Brown',
-                'type': 'Theft',
-                'amount': 12000,
-                'date': '2024-01-25',
-                'status': 'Processing',
-                'risk_score': 41,
-                'is_fraud': False,
-                'fraud_probability': 0.41,
-                'reasons': ['Moderate claim amount']
-            },
-            {
-                'id': 'CLM-2024-004',
-                'claimant': 'Lisa Wilson',
-                'type': 'Accidental Death',
-                'amount': 250000,
-                'date': '2024-02-01',
-                'status': 'Under Review',
-                'risk_score': 92,
-                'is_fraud': True,
-                'fraud_probability': 0.92,
-                'reasons': ['Very high claim amount', 'High-risk claim type']
-            },
-            {
-                'id': 'CLM-2024-005',
-                'claimant': 'Robert Davis',
-                'type': 'Medical',
-                'amount': 5500,
-                'date': '2024-02-05',
-                'status': 'Approved',
-                'risk_score': 18,
-                'is_fraud': False,
-                'fraud_probability': 0.18,
-                'reasons': ['Low claim amount', 'Common claim type']
-            },
-            {
-                'id': 'CLM-2024-006',
-                'claimant': 'Emily Chen',
-                'type': 'Vehicle Collision',
-                'amount': 22000,
-                'date': '2024-02-10',
-                'status': 'Processing',
-                'risk_score': 67,
-                'is_fraud': False,
-                'fraud_probability': 0.67,
-                'reasons': ['Elevated claim amount']
-            }
-        ]
-        self.next_claim_id = 7
+        self.claims = []  # Start with empty claims list
+        self.next_claim_id = 1  # Start claim IDs from 1
     
     def add_claim(self, claim_data: Dict) -> str:
         claim_id = f"CLM-2024-{self.next_claim_id:03d}"
