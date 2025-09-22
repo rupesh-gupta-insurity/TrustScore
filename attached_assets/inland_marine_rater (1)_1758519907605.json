@@ -1,0 +1,28 @@
+{
+    "type_of_goods": {
+        "weight": 0.2,
+        "risk_score": 7
+    },
+    "transportation_method": {
+        "weight": 0.15,
+        "risk_score": 6
+    },
+    "distance_covered": {
+        "weight": 0.15,
+        "risk_score": 8
+    },
+    "frequency_of_transit": {
+        "weight": 0.15,
+        "risk_score": 7
+    },
+    "packaging_quality": {
+        "weight": 0.2,
+        "risk_score": 5
+    },
+    "claims_history": {
+        "weight": 0.15,
+        "risk_score": 6
+    },
+    "total_score": 6.45,
+    "premium_category": "Medium"
+}

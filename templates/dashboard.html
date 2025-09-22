@@ -5,12 +5,13 @@
     <div class="filter-section">
         <label for="line-of-business">Filter by Line of Business</label>
         <p class="filter-subtitle">View data specific to insurance product lines</p>
-        <select id="line-of-business" class="filter-select">
-            <option value="all">All Lines of Business</option>
-            <option value="auto">Auto Insurance</option>
-            <option value="property">Property Insurance</option>
-            <option value="life">Life Insurance</option>
-            <option value="health">Health Insurance</option>
+        <select id="line-of-business" class="filter-select" onchange="filterByLOB(this.value)">
+            <option value="all" {% if selected_lob == 'all' %}selected{% endif %}>All Lines of Business</option>
+            <option value="inland_marine" {% if selected_lob == 'inland_marine' %}selected{% endif %}>Inland Marine</option>
+            <option value="auto" {% if selected_lob == 'auto' %}selected{% endif %}>Auto Insurance</option>
+            <option value="property" {% if selected_lob == 'property' %}selected{% endif %}>Property Insurance</option>
+            <option value="life" {% if selected_lob == 'life' %}selected{% endif %}>Life Insurance</option>
+            <option value="health" {% if selected_lob == 'health' %}selected{% endif %}>Health Insurance</option>
         </select>
     </div>
 
@@ -69,11 +70,21 @@
             <div class="claim-row">
                 <div class="claim-info">
                     <div class="claim-id">{{ claim.id }} - {{ claim.claimant }}</div>
-                    <div class="claim-details">{{ claim.type }} • ${{ "{:,}".format(claim.amount) }}</div>
+                    {% if claim.get('lob') == 'inland_marine' %}
+                        <div class="claim-details">{{ claim.get('type_of_goods', 'Inland Marine') }} • ${{ "{:,}".format(claim.amount) }}</div>
+                        <div class="claim-lob">Inland Marine • {{ claim.get('premium_category', 'Unknown') }} Risk</div>
+                    {% else %}
+                        <div class="claim-details">{{ claim.get('type', 'General') }} • ${{ "{:,}".format(claim.amount) }}</div>
+                    {% endif %}
                 </div>
                 <div class="risk-score">
-                    <span class="risk-label">Risk Score:</span>
-                    <span class="risk-value high">{{ claim.risk_score }}%</span>
+                    {% if claim.get('lob') == 'inland_marine' %}
+                        <span class="risk-label">Rating Score:</span>
+                        <span class="risk-value {{ 'high' if claim.get('rating_score', 0) >= 7 else 'medium' if claim.get('rating_score', 0) >= 4 else 'low' }}">{{ "{:.1f}".format(claim.get('rating_score', 0)) }}/10</span>
+                    {% else %}
+                        <span class="risk-label">Risk Score:</span>
+                        <span class="risk-value high">{{ claim.get('risk_score', 0) }}%</span>
+                    {% endif %}
                 </div>
                 <button class="investigate-btn">Investigate</button>
             </div>
@@ -81,4 +92,17 @@
         </div>
     </div>
 </div>
+
+<script>
+function filterByLOB(lobValue) {
+    // Reload the page with LOB filter parameter
+    const url = new URL(window.location);
+    if (lobValue === 'all') {
+        url.searchParams.delete('lob');
+    } else {
+        url.searchParams.set('lob', lobValue);
+    }
+    window.location.href = url.toString();
+}
+</script>
 {% endblock %}

@@ -124,6 +124,38 @@ class ClaimsDataStore:
             'total_amount': total_amount,
             'amount_saved': amount_saved
         }
+    
+    def get_lob_claims(self, lob: str) -> List[Dict]:
+        """Get claims filtered by Line of Business"""
+        if lob == 'all':
+            return self.claims
+        return [c for c in self.claims if c.get('lob') == lob]
+    
+    def get_lob_metrics(self, lob: str) -> Dict:
+        """Get metrics for specific Line of Business"""
+        lob_claims = self.get_lob_claims(lob)
+        total_claims = len(lob_claims)
+        fraud_detected = len([c for c in lob_claims if c.get('is_fraud', False)])
+        total_amount = sum(c.get('amount', 0) for c in lob_claims)
+        amount_saved = sum(c.get('amount', 0) for c in lob_claims if c.get('is_fraud', False))
+        
+        return {
+            'total_claims': total_claims,
+            'fraud_detected': fraud_detected,
+            'total_amount': total_amount,
+            'amount_saved': amount_saved
+        }
+    
+    def get_lob_high_risk_claims(self, lob: str, threshold: float = 0.7) -> List[Dict]:
+        """Get high-risk claims for specific Line of Business"""
+        lob_claims = self.get_lob_claims(lob)
+        if lob == 'inland_marine':
+            # For inland marine, use rating score >= 7.0 or fraud probability >= 0.7
+            return [c for c in lob_claims if 
+                   c.get('rating_score', 0) >= 7.0 or 
+                   c.get('fraud_probability', 0) >= threshold]
+        else:
+            return [c for c in lob_claims if c.get('fraud_probability', 0) >= threshold]
 
 # Initialize data store
 data_store = ClaimsDataStore()
@@ -274,24 +306,250 @@ class FraudDetectionModel:
             
         return reasons
 
-# Initialize the model
+# Inland Marine Rating Configuration
+INLAND_MARINE_CONFIG = {
+    "type_of_goods": {
+        "weight": 0.2,
+        "options": {
+            "Electronics": 8,
+            "Machinery": 7,
+            "Art & Antiques": 9,
+            "Raw Materials": 4,
+            "Pharmaceuticals": 9,
+            "Consumer Goods": 6,
+            "Construction Materials": 5,
+            "Textiles": 5,
+            "Food Products": 6
+        }
+    },
+    "transportation_method": {
+        "weight": 0.15,
+        "options": {
+            "Truck": 6,
+            "Rail": 4,
+            "Ship": 5,
+            "Air": 7,
+            "Pipeline": 3,
+            "Intermodal": 6
+        }
+    },
+    "distance_covered": {
+        "weight": 0.15,
+        "score_ranges": [
+            (0, 100, 3),
+            (101, 500, 5),
+            (501, 1000, 7),
+            (1001, 2500, 8),
+            (2501, 999999, 9)
+        ]
+    },
+    "frequency_of_transit": {
+        "weight": 0.15,
+        "options": {
+            "Daily": 8,
+            "Weekly": 6,
+            "Monthly": 5,
+            "Quarterly": 4,
+            "Annual": 3,
+            "One-time": 2
+        }
+    },
+    "packaging_quality": {
+        "weight": 0.2,
+        "options": {
+            "Excellent": 2,
+            "Good": 4,
+            "Fair": 6,
+            "Poor": 9
+        }
+    },
+    "claims_history": {
+        "weight": 0.15,
+        "score_ranges": [
+            (0, 0, 2),
+            (1, 1, 4),
+            (2, 3, 6),
+            (4, 5, 8),
+            (6, 999, 10)
+        ]
+    }
+}
+
+# Premium Categories
+PREMIUM_CATEGORIES = {
+    "Low": (0, 4.0),
+    "Medium": (4.1, 7.0),
+    "High": (7.1, 10.0)
+}
+
+class InlandMarineRatingEngine:
+    def __init__(self):
+        self.config = INLAND_MARINE_CONFIG
+        self.categories = PREMIUM_CATEGORIES
+        logger.info("Inland Marine Rating Engine initialized")
+    
+    def _get_range_score(self, value, score_ranges):
+        """Get risk score based on value ranges"""
+        try:
+            numeric_value = float(value) if value else 0
+            for min_val, max_val, score in score_ranges:
+                if min_val <= numeric_value <= max_val:
+                    return score
+            return 5  # Default score if no range matches
+        except (ValueError, TypeError):
+            return 5
+    
+    def _get_premium_category(self, total_score):
+        """Determine premium category based on total score"""
+        for category, (min_score, max_score) in self.categories.items():
+            if min_score <= total_score <= max_score:
+                return category
+        return "Medium"  # Default category
+    
+    def calculate_risk_score(self, claim_data: Dict) -> Dict:
+        """Calculate comprehensive inland marine risk score"""
+        try:
+            total_score = 0
+            factor_scores = {}
+            
+            # Process each risk factor
+            for factor, config in self.config.items():
+                factor_value = claim_data.get(factor)
+                weight = config["weight"]
+                
+                if "options" in config:
+                    # Categorical factors
+                    risk_score = config["options"].get(factor_value, 5)  # Default 5 if not found
+                elif "score_ranges" in config:
+                    # Range-based factors
+                    risk_score = self._get_range_score(factor_value, config["score_ranges"])
+                else:
+                    risk_score = 5  # Default
+                
+                weighted_score = weight * risk_score
+                total_score += weighted_score
+                
+                factor_scores[factor] = {
+                    "value": factor_value,
+                    "risk_score": risk_score,
+                    "weight": weight,
+                    "weighted_score": round(weighted_score, 3)
+                }
+            
+            # Determine category and fraud indication
+            total_score = round(total_score, 2)
+            category = self._get_premium_category(total_score)
+            is_high_risk = total_score >= 7.0
+            fraud_probability = min(total_score / 10.0, 1.0)
+            
+            # Generate risk explanation
+            risk_reasons = self._generate_risk_reasons(claim_data, factor_scores)
+            
+            result = {
+                "lob": "inland_marine",
+                "total_score": total_score,
+                "premium_category": category,
+                "factor_breakdown": factor_scores,
+                "is_high_risk": is_high_risk,
+                "fraud_probability": fraud_probability,
+                "confidence": "HIGH" if abs(fraud_probability - 0.5) > 0.3 else "MEDIUM",
+                "risk_reasons": risk_reasons,
+                "rating_summary": f"Inland Marine Rating: {total_score}/10 - {category} Risk"
+            }
+            
+            logger.info(f"Inland marine claim scored: {total_score} ({category})")
+            return result
+            
+        except Exception as e:
+            logger.error(f"Error in inland marine rating: {str(e)}")
+            return {
+                "lob": "inland_marine",
+                "total_score": 5.0,
+                "premium_category": "Medium",
+                "factor_breakdown": {},
+                "is_high_risk": False,
+                "fraud_probability": 0.5,
+                "confidence": "LOW",
+                "risk_reasons": ["Unable to calculate risk score"],
+                "rating_summary": "Rating calculation failed"
+            }
+    
+    def _generate_risk_reasons(self, claim_data: Dict, factor_scores: Dict) -> List[str]:
+        """Generate human-readable risk assessment reasons"""
+        reasons = []
+        
+        # Analyze each factor for risk explanation
+        for factor, scores in factor_scores.items():
+            risk_score = scores["risk_score"]
+            value = scores["value"]
+            
+            if factor == "type_of_goods":
+                if risk_score >= 8:
+                    reasons.append(f"High-risk goods type: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Low-risk goods type: {value}")
+                    
+            elif factor == "transportation_method":
+                if risk_score >= 7:
+                    reasons.append(f"High-risk transport method: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Low-risk transport method: {value}")
+                    
+            elif factor == "distance_covered":
+                if risk_score >= 8:
+                    reasons.append(f"Long-distance transport increases risk: {value} miles")
+                elif risk_score <= 4:
+                    reasons.append(f"Short-distance transport: {value} miles")
+                    
+            elif factor == "packaging_quality":
+                if risk_score >= 8:
+                    reasons.append(f"Poor packaging quality increases damage risk")
+                elif risk_score <= 3:
+                    reasons.append(f"Excellent packaging quality reduces risk")
+                    
+            elif factor == "claims_history":
+                if risk_score >= 8:
+                    reasons.append(f"High claims history indicates elevated risk")
+                elif risk_score <= 3:
+                    reasons.append(f"Clean claims history")
+        
+        if not reasons:
+            reasons.append("Standard risk factors across all categories")
+            
+        return reasons
+
+# Initialize the models
 fraud_model = FraudDetectionModel()
+inland_marine_engine = InlandMarineRatingEngine()
 
 @app.route('/')
 def dashboard():
-    """Dashboard with dynamic metrics from data store"""
+    """Dashboard with dynamic metrics and LOB filtering"""
     try:
-        metrics = data_store.get_metrics()
-        high_risk_claims = data_store.get_high_risk_claims()
+        lob_filter = request.args.get('lob', 'all')
+        
+        if lob_filter == 'inland_marine':
+            # Get inland marine specific metrics
+            metrics = data_store.get_lob_metrics('inland_marine')
+            high_risk_claims = data_store.get_lob_high_risk_claims('inland_marine')
+        elif lob_filter == 'all':
+            metrics = data_store.get_metrics()
+            high_risk_claims = data_store.get_high_risk_claims()
+        else:
+            # For other specific LOBs, filter accordingly
+            metrics = data_store.get_lob_metrics(lob_filter)
+            high_risk_claims = data_store.get_lob_high_risk_claims(lob_filter)
         
         return render_template('dashboard.html', 
                              metrics=metrics, 
-                             high_risk_claims=high_risk_claims)
+                             high_risk_claims=high_risk_claims,
+                             selected_lob=lob_filter)
     except Exception as e:
         logger.error(f"Error loading dashboard: {str(e)}")
         return render_template('dashboard.html', 
                              metrics={'total_claims': 0, 'fraud_detected': 0, 'total_amount': 0, 'amount_saved': 0},
-                             high_risk_claims=[])
+                             high_risk_claims=[],
+                             selected_lob='all')
 
 @app.route('/new-claim')
 def new_claim():
@@ -311,14 +569,75 @@ def claims_management():
 def analytics():
     return render_template('analytics.html')
 
-@app.route('/api/score-claim', methods=['POST'])
-def score_claim():
-    """Score a new claim and optionally add it to the system"""
+@app.route('/api/score-claim/<lob_type>', methods=['POST'])
+def score_claim_lob(lob_type):
+    """Score a claim for specific Line of Business"""
     try:
         if not request.json:
             return jsonify({'error': 'No data provided'}), 400
         
         claim_data = request.json
+        
+        # Validate required fields
+        required_fields = ['claimant', 'amount']
+        for field in required_fields:
+            if field not in claim_data or not claim_data[field]:
+                return jsonify({'error': f'Missing required field: {field}'}), 400
+        
+        if lob_type == 'inland_marine':
+            # Use inland marine specific rating engine
+            rating_result = inland_marine_engine.calculate_risk_score(claim_data)
+            
+            # Also run general ML fraud detection for comparison
+            ml_result = fraud_model.predict_claim(claim_data)
+            
+            # Add LOB info and combine results
+            claim_data['lob'] = 'inland_marine'
+            claim_data['rating_score'] = rating_result['total_score']
+            claim_data['premium_category'] = rating_result['premium_category']
+            claim_data['factor_breakdown'] = rating_result['factor_breakdown']
+            claim_data['is_fraud'] = rating_result['is_high_risk']
+            claim_data['fraud_probability'] = rating_result['fraud_probability']
+            claim_data['reasons'] = rating_result['risk_reasons']
+            
+            # Add claim to data store
+            claim_id = data_store.add_claim(claim_data)
+            
+            # Return comprehensive result
+            return jsonify({
+                'claim_id': claim_id,
+                'lob': 'inland_marine',
+                'rating_score': rating_result['total_score'],
+                'premium_category': rating_result['premium_category'],
+                'factor_breakdown': rating_result['factor_breakdown'],
+                'ml_fraud_score': ml_result['risk_score'],
+                'is_fraud': bool(rating_result['is_high_risk']),
+                'fraud_probability': float(rating_result['fraud_probability']),
+                'confidence': rating_result['confidence'],
+                'reasons': rating_result['risk_reasons'],
+                'rating_summary': rating_result['rating_summary']
+            })
+        else:
+            # For other LOBs, use generic fraud detection
+            return score_claim_generic(claim_data)
+            
+    except ValueError as e:
+        logger.error(f"Validation error in LOB scoring: {str(e)}")
+        return jsonify({'error': f'Invalid data: {str(e)}'}), 400
+    except Exception as e:
+        logger.error(f"Error in LOB scoring: {str(e)}")
+        return jsonify({'error': 'Internal server error'}), 500
+
+@app.route('/api/score-claim', methods=['POST'])
+def score_claim():
+    """Legacy endpoint for backward compatibility"""
+    return score_claim_generic(request.json)
+
+def score_claim_generic(claim_data):
+    """Score a claim using generic fraud detection"""
+    try:
+        if not claim_data:
+            return jsonify({'error': 'No data provided'}), 400
         
         # Validate required fields
         required_fields = ['claimant', 'type', 'amount']
@@ -340,7 +659,7 @@ def score_claim():
             'claim_id': claim_id,
             'risk_score': prediction_result['risk_score'],
             'category': prediction_result['category'],
-            'is_fraud': prediction_result['is_fraud'],
+            'is_fraud': bool(prediction_result['is_fraud']),
             'confidence': prediction_result['confidence'],
             'reasons': prediction_result['reasons']
         })
