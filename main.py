@@ -23,41 +23,18 @@ db = SQLAlchemy(model_class=Base)
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-def calculate_confidence_level(fraud_probability: float) -> str:
-    """
-    Calculate confidence level based on fraud probability using improved 3-tier system.
-    
-    Args:
-        fraud_probability: Float between 0 and 1 representing fraud likelihood
-        
-    Returns:
-        'HIGH', 'MEDIUM', or 'LOW' confidence level
-    """
-    if fraud_probability < 0.25 or fraud_probability > 0.75:
-        # Clear cases - very low or very high fraud probability
-        return 'HIGH'
-    elif 0.35 <= fraud_probability <= 0.65:
-        # Uncertain middle ground - around 50/50
-        return 'MEDIUM' 
-    else:
-        # Moderate confidence areas - 0.25-0.35 and 0.65-0.75
-        return 'LOW'
-
-# Create Flask app with database configuration
 app = Flask(__name__)
+app.config['DEBUG'] = False  # Disable debug mode for production
+# Setup secret key, required by sessions
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or "a secret key"
+# Configure the database, relative to the app instance folder
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
 }
-
-# Initialize database
+# Initialize the app with the extension, flask-sqlalchemy >= 3.0.x
 db.init_app(app)
-
-with app.app_context():
-    db.create_all()
-app.config['DEBUG'] = False  # Disable debug mode for production
 
 # Initialize database and models when app starts
 ClaimModel = None
@@ -147,51 +124,26 @@ class ClaimsDataStore:
             return self.claims
     
     def get_high_risk_claims(self, threshold: float = 0.7) -> List[Dict]:
-        """Get high-risk claims from database"""
-        try:
-            with app.app_context():
-                claims = Claim.query.filter(Claim.fraud_probability >= threshold).all()
-                return [claim.to_dict() for claim in claims]
-        except Exception as e:
-            logger.error(f"Error getting high-risk claims from database: {str(e)}")
-            return []
+        return [c for c in self.claims if c.get('fraud_probability', 0) >= threshold]
     
     def get_metrics(self) -> Dict:
-        """Get metrics from database"""
-        try:
-            with app.app_context():
-                total_claims = Claim.query.count()
-                fraud_detected = Claim.query.filter(Claim.is_fraud == True).count()
-                total_amount = db.session.query(db.func.sum(Claim.amount)).scalar() or 0
-                amount_saved = db.session.query(db.func.sum(Claim.amount)).filter(Claim.is_fraud == True).scalar() or 0
-                
-                return {
-                    'total_claims': total_claims,
-                    'fraud_detected': fraud_detected,
-                    'total_amount': float(total_amount),
-                    'amount_saved': float(amount_saved)
-                }
-        except Exception as e:
-            logger.error(f"Error getting metrics from database: {str(e)}")
-            return {
-                'total_claims': 0,
-                'fraud_detected': 0,
-                'total_amount': 0,
-                'amount_saved': 0
-            }
+        total_claims = len(self.claims)
+        fraud_detected = len([c for c in self.claims if c.get('is_fraud', False)])
+        total_amount = sum(c.get('amount', 0) for c in self.claims)
+        amount_saved = sum(c.get('amount', 0) for c in self.claims if c.get('is_fraud', False))
+        
+        return {
+            'total_claims': total_claims,
+            'fraud_detected': fraud_detected,
+            'total_amount': total_amount,
+            'amount_saved': amount_saved
+        }
     
     def get_lob_claims(self, lob: str) -> List[Dict]:
-        """Get claims filtered by Line of Business from database"""
-        try:
-            with app.app_context():
-                if lob == 'all':
-                    claims = Claim.query.all()
-                else:
-                    claims = Claim.query.filter(Claim.lob == lob).all()
-                return [claim.to_dict() for claim in claims]
-        except Exception as e:
-            logger.error(f"Error getting LOB claims from database: {str(e)}")
-            return []
+        """Get claims filtered by Line of Business"""
+        if lob == 'all':
+            return self.claims
+        return [c for c in self.claims if c.get('lob') == lob]
     
     def get_lob_metrics(self, lob: str) -> Dict:
         """Get metrics for specific Line of Business"""
@@ -424,7 +376,7 @@ class FraudDetectionModel:
                 'is_fraud': is_fraud,
                 'category': category,
                 'reasons': reasons,
-                'confidence': calculate_confidence_level(fraud_probability)
+                'confidence': 'HIGH' if abs(fraud_probability - 0.5) > 0.3 else 'MEDIUM'
             }
             
             logger.info(f"Scored claim: {risk_score}% risk, category: {category}")
@@ -617,7 +569,7 @@ class InlandMarineRatingEngine:
                 "factor_breakdown": factor_scores,
                 "is_high_risk": is_high_risk,
                 "fraud_probability": fraud_probability,
-                "confidence": calculate_confidence_level(fraud_probability),
+                "confidence": "HIGH" if abs(fraud_probability - 0.5) > 0.3 else "MEDIUM",
                 "risk_reasons": risk_reasons,
                 "rating_summary": f"Inland Marine Rating: {total_score}/10 - {category} Risk"
             }
