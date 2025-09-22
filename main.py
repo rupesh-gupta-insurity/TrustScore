@@ -150,9 +150,10 @@ class ClaimsDataStore:
         """Get high-risk claims for specific Line of Business"""
         lob_claims = self.get_lob_claims(lob)
         if lob == 'inland_marine':
-            # For inland marine, use rating score >= 7.0 or fraud probability >= 0.7
+            # For inland marine, use rating score >= 7.1 (High category) or fraud probability >= 0.7
             return [c for c in lob_claims if 
-                   c.get('rating_score', 0) >= 7.0 or 
+                   c.get('rating_score', 0) >= 7.1 or 
+                   c.get('premium_category') == 'High' or
                    c.get('fraud_probability', 0) >= threshold]
         else:
             return [c for c in lob_claims if c.get('fraud_probability', 0) >= threshold]
