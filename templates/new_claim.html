@@ -169,6 +169,159 @@
                             </div>
                         </div>
 
+                        <!-- General Liability Specific Fields -->
+                        <div id="general-liability-fields" class="lob-specific-fields" style="display: none;">
+                            <div class="form-group">
+                                <label for="gl-business-type">Business Type</label>
+                                <select id="gl-business-type" name="business_type">
+                                    <option value="">Select business type</option>
+                                    <option value="Retail Store">Retail Store</option>
+                                    <option value="Restaurant">Restaurant</option>
+                                    <option value="Construction">Construction</option>
+                                    <option value="Healthcare">Healthcare</option>
+                                    <option value="Professional Services">Professional Services</option>
+                                    <option value="Manufacturing">Manufacturing</option>
+                                    <option value="Real Estate">Real Estate</option>
+                                    <option value="Technology">Technology</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Transportation">Transportation</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="premises-condition">Premises Condition</label>
+                                <select id="premises-condition" name="premises_condition">
+                                    <option value="">Select premises condition</option>
+                                    <option value="Excellent">Excellent</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Fair">Fair</option>
+                                    <option value="Poor">Poor</option>
+                                    <option value="Hazardous">Hazardous</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="gl-customer-traffic">Customer Traffic</label>
+                                <select id="gl-customer-traffic" name="customer_traffic">
+                                    <option value="">Select customer traffic level</option>
+                                    <option value="Very Low">Very Low</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Moderate">Moderate</option>
+                                    <option value="High">High</option>
+                                    <option value="Very High">Very High</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="safety-measures">Safety Measures</label>
+                                <select id="safety-measures" name="safety_measures">
+                                    <option value="">Select safety measures level</option>
+                                    <option value="Comprehensive">Comprehensive</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Basic">Basic</option>
+                                    <option value="Minimal">Minimal</option>
+                                    <option value="None">None</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="gl-claims-history">Previous Claims Count</label>
+                                <input type="number" id="gl-claims-history" name="claims_history" min="0" value="0" placeholder="Enter number of previous claims">
+                            </div>
+                        </div>
+
+                        <!-- Commercial Property Specific Fields -->
+                        <div id="commercial-property-fields" class="lob-specific-fields" style="display: none;">
+                            <div class="form-group">
+                                <label for="construction-type">Construction Type</label>
+                                <select id="construction-type" name="construction_type">
+                                    <option value="">Select construction type</option>
+                                    <option value="Fire Resistive">Fire Resistive</option>
+                                    <option value="Non-Combustible">Non-Combustible</option>
+                                    <option value="Masonry Non-Combustible">Masonry Non-Combustible</option>
+                                    <option value="Joisted Masonry">Joisted Masonry</option>
+                                    <option value="Frame">Frame</option>
+                                    <option value="Modified Fire Resistive">Modified Fire Resistive</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="occupancy-type">Occupancy Type</label>
+                                <select id="occupancy-type" name="occupancy_type">
+                                    <option value="">Select occupancy type</option>
+                                    <option value="Office">Office</option>
+                                    <option value="Retail">Retail</option>
+                                    <option value="Warehouse">Warehouse</option>
+                                    <option value="Manufacturing">Manufacturing</option>
+                                    <option value="Restaurant">Restaurant</option>
+                                    <option value="Hotel">Hotel</option>
+                                    <option value="School">School</option>
+                                    <option value="Hospital">Hospital</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="protection-level">Protection Level</label>
+                                <select id="protection-level" name="protection_level">
+                                    <option value="">Select protection level</option>
+                                    <option value="Excellent">Excellent</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Fair">Fair</option>
+                                    <option value="Poor">Poor</option>
+                                    <option value="None">None</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="exposure-level">Exposure Level</label>
+                                <select id="exposure-level" name="exposure_level">
+                                    <option value="">Select exposure level</option>
+                                    <option value="Very Low">Very Low</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Moderate">Moderate</option>
+                                    <option value="High">High</option>
+                                    <option value="Very High">Very High</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="property-value">Property Value ($)</label>
+                                <input type="number" id="property-value" name="property_value" min="0" step="1000" placeholder="Enter property value">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cp-location-risk">Location Risk</label>
+                                <select id="cp-location-risk" name="location_risk">
+                                    <option value="">Select location risk</option>
+                                    <option value="Very Low">Very Low</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Moderate">Moderate</option>
+                                    <option value="High">High</option>
+                                    <option value="Very High">Very High</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cp-business-type">Business Type</label>
+                                <select id="cp-business-type" name="business_type">
+                                    <option value="">Select business type</option>
+                                    <option value="Office">Office</option>
+                                    <option value="Retail">Retail</option>
+                                    <option value="Manufacturing">Manufacturing</option>
+                                    <option value="Healthcare">Healthcare</option>
+                                    <option value="Education">Education</option>
+                                    <option value="Technology">Technology</option>
+                                    <option value="Food Service">Food Service</option>
+                                    <option value="Construction">Construction</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cprop-claims-history">Previous Claims Count</label>
+                                <input type="number" id="cprop-claims-history" name="claims_history" min="0" value="0" placeholder="Enter number of previous claims">
+                            </div>
+                        </div>
+
                         <!-- Generic Claim Type (for non-specific LOBs) -->
                         <div id="generic-fields" class="lob-specific-fields" style="display: none;">
                             <div class="form-group">
@@ -330,11 +483,15 @@ document.getElementById('line-of-business').addEventListener('change', function(
     const riskFactorsSection = document.getElementById('risk-factors-section');
     const inlandMarineFields = document.getElementById('inland-marine-fields');
     const commercialPackageFields = document.getElementById('commercial-package-fields');
+    const generalLiabilityFields = document.getElementById('general-liability-fields');
+    const commercialPropertyFields = document.getElementById('commercial-property-fields');
     const genericFields = document.getElementById('generic-fields');
 
     // Hide all fields first
     inlandMarineFields.style.display = 'none';
     commercialPackageFields.style.display = 'none';
+    generalLiabilityFields.style.display = 'none';
+    commercialPropertyFields.style.display = 'none';
     genericFields.style.display = 'none';
 
     if (lob === 'inland_marine') {
@@ -345,6 +502,14 @@ document.getElementById('line-of-business').addEventListener('change', function(
         riskFactorsSection.style.display = 'block';
         riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
         commercialPackageFields.style.display = 'block';
+    } else if (lob === 'general_liability') {
+        riskFactorsSection.style.display = 'block';
+        riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
+        generalLiabilityFields.style.display = 'block';
+    } else if (lob === 'commercial_property') {
+        riskFactorsSection.style.display = 'block';
+        riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
+        commercialPropertyFields.style.display = 'block';
     } else if (lob) {
         riskFactorsSection.style.display = 'block';
         riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
@@ -387,6 +552,21 @@ document.getElementById('new-claim-form').addEventListener('submit', async funct
         formData.recovery_plan = document.getElementById('recovery-plan').value;
         formData.security_measures = document.getElementById('security-measures').value;
         formData.local_crime_rate = document.getElementById('local-crime-rate').value;
+    } else if (lob === 'general_liability') {
+        formData.business_type = document.getElementById('gl-business-type').value;
+        formData.premises_condition = document.getElementById('premises-condition').value;
+        formData.customer_traffic = document.getElementById('gl-customer-traffic').value;
+        formData.safety_measures = document.getElementById('safety-measures').value;
+        formData.claims_history = parseInt(document.getElementById('gl-claims-history').value) || 0;
+    } else if (lob === 'commercial_property') {
+        formData.construction_type = document.getElementById('construction-type').value;
+        formData.occupancy_type = document.getElementById('occupancy-type').value;
+        formData.protection_level = document.getElementById('protection-level').value;
+        formData.exposure_level = document.getElementById('exposure-level').value;
+        formData.property_value = parseInt(document.getElementById('property-value').value) || 0;
+        formData.location_risk = document.getElementById('cp-location-risk').value;
+        formData.business_type = document.getElementById('cp-business-type').value;
+        formData.claims_history = parseInt(document.getElementById('cprop-claims-history').value) || 0;
     } else {
         formData.type = document.getElementById('claim-type').value;
     }
