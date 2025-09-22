@@ -42,13 +42,5 @@ waitForPort = 5000
 outputType = "webview"
 
 [[ports]]
-localPort = 5000
-externalPort = 80
-
-[[ports]]
 localPort = 37655
 externalPort = 3000
-
-[[ports]]
-localPort = 46071
-externalPort = 80
