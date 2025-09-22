@@ -1,5 +1,5 @@
 entrypoint = "main.py"
-modules = ["python-3.11"]
+modules = ["python-3.11", "postgresql-16"]
 
 [nix]
 channel = "stable-25_05"
@@ -24,8 +24,8 @@ localPort = 5000
 externalPort = 80
 
 [[ports]]
-localPort = 41125
-externalPort = 3001
+localPort = 39779
+externalPort = 3000
 
 [workflows]
 runButton = "Project"

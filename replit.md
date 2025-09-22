@@ -44,11 +44,14 @@ Preferred communication style: Simple, everyday language.
 ## Recent Changes
 
 ### September 22, 2025
+- **Implemented PostgreSQL Database Integration**: Full database persistence with Flask-SQLAlchemy for all claim data, risk assessments, and LOB-specific information
+- **Added LOB-to-Claim-Type Mapping**: Automatic mapping of Line of Business selections to appropriate claim types (Inland Marine→Marine Cargo Damage, Auto→Vehicle Collision, etc.)
 - **Implemented Inland Marine Rating Engine**: Built specialized rating system with weighted risk factors based on 6 key parameters
 - **Added LOB-Specific Forms**: Created dynamic claim submission forms that show/hide fields based on Line of Business selection
 - **Enhanced Dashboard**: Added LOB filtering capabilities with metrics specific to inland marine and other insurance lines
-- **API Expansion**: Added LOB-specific endpoints (`/api/score-claim/<lob>`) for specialized claim scoring
+- **API Expansion**: Added LOB-specific endpoints (`/api/score-claim/<lob>`) for specialized claim scoring with proper claim type assignment
 - **Risk Categorization**: Implemented Low/Medium/High premium categories with proper threshold alignment (≥4.1 Medium, ≥7.1 High)
+- **Database Persistence**: Claims survive server restarts with complete risk factor breakdowns and confidence levels stored as JSON
 
 ## External Dependencies
 

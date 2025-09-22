@@ -58,6 +58,20 @@ class ClaimsDataStore:
     def __init__(self):
         self.claims = []  # Start with empty claims list
         self.next_claim_id = 1  # Start claim IDs from 1
+        
+        # Define LOB to claim type mapping
+        self.lob_claim_type_mapping = {
+            'inland_marine': 'Marine Cargo Damage',
+            'auto': 'Vehicle Collision',
+            'property': 'Property Damage', 
+            'health': 'Medical',
+            'life': 'Accidental Death',
+            'general': 'General Claim'
+        }
+    
+    def get_claim_type_for_lob(self, lob: str) -> str:
+        """Get appropriate claim type based on Line of Business"""
+        return self.lob_claim_type_mapping.get(lob, self.lob_claim_type_mapping['general'])
     
     def add_claim(self, claim_data: Dict) -> str:
         # Try to save to database first, fallback to in-memory if database fails
@@ -723,6 +737,7 @@ def score_claim_lob(lob_type):
             
             # Add LOB info and combine results
             claim_data['lob'] = 'inland_marine'
+            claim_data['type'] = data_store.get_claim_type_for_lob('inland_marine')
             claim_data['rating_score'] = rating_result['total_score']
             claim_data['premium_category'] = rating_result['premium_category']
             claim_data['factor_breakdown'] = rating_result['factor_breakdown']
@@ -748,7 +763,10 @@ def score_claim_lob(lob_type):
                 'rating_summary': rating_result['rating_summary']
             })
         else:
-            # For other LOBs, use generic fraud detection
+            # For other LOBs, ensure proper claim type mapping and use generic fraud detection  
+            if 'type' not in claim_data or not claim_data['type']:
+                claim_data['type'] = data_store.get_claim_type_for_lob(lob_type)
+            claim_data['lob'] = lob_type
             return score_claim_generic(claim_data)
             
     except ValueError as e:
@@ -769,11 +787,16 @@ def score_claim_generic(claim_data):
         if not claim_data:
             return jsonify({'error': 'No data provided'}), 400
         
-        # Validate required fields
-        required_fields = ['claimant', 'type', 'amount']
+        # Validate required fields (but handle type specially)
+        required_fields = ['claimant', 'amount']
         for field in required_fields:
             if field not in claim_data or not claim_data[field]:
                 return jsonify({'error': f'Missing required field: {field}'}), 400
+        
+        # Add appropriate claim type based on LOB if not provided
+        if 'type' not in claim_data or not claim_data['type']:
+            lob = claim_data.get('lob', 'general')
+            claim_data['type'] = data_store.get_claim_type_for_lob(lob)
         
         # Score the claim using the ML model
         prediction_result = fraud_model.predict_claim(claim_data)
