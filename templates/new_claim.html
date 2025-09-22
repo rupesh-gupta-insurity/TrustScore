@@ -4,120 +4,38 @@
 {% block header %}New Claim Submission{% endblock %}
 
 {% block content %}
-<div class="modern-form-container">
-    <div class="hero-section">
-        <div class="hero-content">
-            <div class="hero-icon">
-                <i class="fas fa-shield-alt"></i>
+<div class="form-container">
+    <div class="form-card">
+        <h2>Submit New Insurance Claim</h2>
+        <form id="new-claim-form" class="claim-form">
+            <!-- Line of Business Selection -->
+            <div class="form-group">
+                <label for="line-of-business">Line of Business</label>
+                <select id="line-of-business" name="lob" required>
+                    <option value="">Select Line of Business</option>
+                    <option value="inland_marine">Inland Marine</option>
+                    <option value="auto">Auto Insurance</option>
+                    <option value="property">Property Insurance</option>
+                    <option value="health">Health Insurance</option>
+                    <option value="life">Life Insurance</option>
+                </select>
             </div>
-            <h1>New Claim Submission</h1>
-            <p class="hero-subtitle">Monitor and analyze insurance claims for potential fraud</p>
-        </div>
-        <div class="hero-visual">
-            <div class="floating-elements">
-                <div class="floating-card card-1">
-                    <i class="fas fa-chart-line"></i>
-                </div>
-                <div class="floating-card card-2">
-                    <i class="fas fa-lock"></i>
-                </div>
-                <div class="floating-card card-3">
-                    <i class="fas fa-clipboard-check"></i>
-                </div>
+            
+            <!-- Common Fields -->
+            <div class="form-group">
+                <label for="claimant-name">Claimant Name</label>
+                <input type="text" id="claimant-name" name="claimant" required>
             </div>
-        </div>
-    </div>
-    
-    <div class="enhanced-form-card">
-        <div class="form-header">
-            <div class="form-progress">
-                <div class="progress-step active">
-                    <div class="step-number">1</div>
-                    <span>Claim Details</span>
-                </div>
-                <div class="progress-line"></div>
-                <div class="progress-step">
-                    <div class="step-number">2</div>
-                    <span>Assessment</span>
-                </div>
+            
+            <div class="form-group">
+                <label for="claim-amount">Claim Amount ($)</label>
+                <input type="number" id="claim-amount" name="amount" min="0" step="0.01" required>
             </div>
-        </div>
-        
-        <div class="form-content">
-            <h2>
-                <i class="fas fa-file-alt"></i>
-                Submit New Insurance Claim
-            </h2>
-            <form id="new-claim-form" class="enhanced-claim-form">
-                <!-- Line of Business Selection -->
-                <div class="form-section">
-                    <div class="section-header">
-                        <i class="fas fa-briefcase"></i>
-                        <span>Business Information</span>
-                    </div>
-                    
-                    <div class="enhanced-form-group">
-                        <label for="line-of-business">
-                            <i class="fas fa-industry"></i>
-                            Line of Business
-                            <span class="required">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <select id="line-of-business" name="lob" required>
-                                <option value="">Select Line of Business</option>
-                                <option value="inland_marine">🚢 Inland Marine</option>
-                                <option value="auto">🚗 Auto Insurance</option>
-                                <option value="property">🏠 Property Insurance</option>
-                                <option value="health">⚕️ Health Insurance</option>
-                                <option value="life">💼 Life Insurance</option>
-                            </select>
-                            <div class="input-focus-line"></div>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Common Fields -->
-                <div class="form-section">
-                    <div class="section-header">
-                        <i class="fas fa-user"></i>
-                        <span>Claimant Details</span>
-                    </div>
-                    
-                    <div class="enhanced-form-group">
-                        <label for="claimant-name">
-                            <i class="fas fa-user-circle"></i>
-                            Claimant Name
-                            <span class="required">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <input type="text" id="claimant-name" name="claimant" required placeholder="Enter full name">
-                            <div class="input-focus-line"></div>
-                        </div>
-                    </div>
-                    
-                    <div class="enhanced-form-group">
-                        <label for="claim-amount">
-                            <i class="fas fa-dollar-sign"></i>
-                            Claim Amount ($)
-                            <span class="required">*</span>
-                        </label>
-                        <div class="input-wrapper">
-                            <input type="number" id="claim-amount" name="amount" min="0" step="0.01" required placeholder="0.00">
-                            <div class="input-focus-line"></div>
-                        </div>
-                    </div>
-                    
-                    <div class="enhanced-form-group">
-                        <label for="description">
-                            <i class="fas fa-align-left"></i>
-                            Description
-                        </label>
-                        <div class="input-wrapper">
-                            <textarea id="description" name="description" rows="4" placeholder="Provide details about the claim..."></textarea>
-                            <div class="input-focus-line"></div>
-                        </div>
-                    </div>
-                </div>
+            
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4"></textarea>
+            </div>
             
             <!-- Generic Claim Type (for non-inland marine) -->
             <div id="generic-fields" class="lob-specific-fields" style="display: none;">
@@ -202,18 +120,7 @@
                 </div>
             </div>
             
-                <div class="form-actions">
-                    <button type="submit" class="enhanced-submit-btn">
-                        <span class="btn-content">
-                            <i class="fas fa-paper-plane"></i>
-                            <span>Submit Claim & Get Risk Assessment</span>
-                        </span>
-                        <div class="btn-loading" style="display: none;">
-                            <i class="fas fa-spinner fa-spin"></i>
-                            <span>Processing...</span>
-                        </div>
-                    </button>
-                </div>
+            <button type="submit" class="submit-btn">Submit Claim & Get Risk Assessment</button>
         </form>
         
         <div id="success-notification" class="success-notification" style="display: none;">
@@ -419,476 +326,174 @@ function showSuccessMessage(claimId) {
 </script>
 
 <style>
-/* Modern Container & Layout */
-.modern-form-container {
-    min-height: 100vh;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    padding: 2rem 1rem;
-}
-
-/* Hero Section */
-.hero-section {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    max-width: 1200px;
-    margin: 0 auto 3rem;
-    padding: 2rem;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border-radius: 2rem;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-}
-
-.hero-content {
-    flex: 1;
-    color: white;
-}
-
-.hero-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 4rem;
-    height: 4rem;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    border-radius: 1rem;
-    margin-bottom: 1.5rem;
-    box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
-}
-
-.hero-icon i {
-    font-size: 1.5rem;
-    color: white;
-}
-
-.hero-content h1 {
-    font-size: 3rem;
-    font-weight: 800;
-    margin: 0 0 1rem 0;
-    background: linear-gradient(135deg, #ffffff, #e2e8f0);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    line-height: 1.2;
-}
-
-.hero-subtitle {
-    font-size: 1.25rem;
-    opacity: 0.9;
-    margin: 0;
-    line-height: 1.6;
-}
-
-.hero-visual {
-    flex: 0 0 300px;
-    position: relative;
-    height: 200px;
-}
-
-.floating-elements {
-    position: relative;
-    width: 100%;
-    height: 100%;
-}
-
-.floating-card {
-    position: absolute;
-    width: 60px;
-    height: 60px;
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(10px);
-    border-radius: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    animation: float 3s ease-in-out infinite;
-}
-
-.floating-card i {
-    font-size: 1.25rem;
-    color: white;
-}
-
-.card-1 {
-    top: 20px;
-    right: 50px;
-    animation-delay: 0s;
-}
-
-.card-2 {
-    bottom: 60px;
-    right: 20px;
-    animation-delay: 1s;
-}
-
-.card-3 {
-    top: 80px;
-    left: 30px;
-    animation-delay: 2s;
-}
-
-@keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-20px); }
-}
-
-/* Enhanced Form Card */
-.enhanced-form-card {
-    max-width: 800px;
+.form-container {
+    max-width: 600px;
     margin: 0 auto;
+}
+
+.form-card {
     background: white;
-    border-radius: 2rem;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
-    overflow: hidden;
-    backdrop-filter: blur(10px);
-}
-
-.form-header {
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
     padding: 2rem;
-    color: white;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
-.form-progress {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2rem;
-}
-
-.progress-step {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-    opacity: 0.6;
-    transition: all 0.3s ease;
-}
-
-.progress-step.active {
-    opacity: 1;
-}
-
-.step-number {
-    width: 2.5rem;
-    height: 2.5rem;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 1.125rem;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-}
-
-.progress-step.active .step-number {
-    background: white;
-    color: #4f46e5;
-    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
-}
-
-.progress-line {
-    width: 60px;
-    height: 2px;
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 1px;
-}
-
-.form-content {
-    padding: 3rem;
-}
-
-.form-content h2 {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: #1e293b;
-    margin: 0 0 2.5rem 0;
-}
-
-.form-content h2 i {
-    color: #4f46e5;
-    font-size: 1.5rem;
-}
-
-/* Enhanced Form */
-.enhanced-claim-form {
-    display: flex;
-    flex-direction: column;
-    gap: 2.5rem;
-}
-
-.form-section {
-    background: #f8fafc;
-    border-radius: 1.5rem;
-    padding: 2rem;
-    border: 1px solid #e2e8f0;
-    transition: all 0.3s ease;
-}
-
-.form-section:hover {
-    border-color: #4f46e5;
-    box-shadow: 0 10px 25px rgba(79, 70, 229, 0.1);
-}
-
-.section-header {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+.form-card h2 {
     margin-bottom: 1.5rem;
-    font-size: 1.25rem;
-    font-weight: 600;
     color: #1e293b;
 }
 
-.section-header i {
-    color: #4f46e5;
-    font-size: 1.125rem;
-}
-
-.enhanced-form-group {
-    margin-bottom: 1.5rem;
-}
-
-.enhanced-form-group label {
+.claim-form {
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 600;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
     color: #374151;
-    margin-bottom: 0.75rem;
-    font-size: 0.95rem;
 }
 
-.enhanced-form-group label i {
-    color: #6b7280;
-    font-size: 0.875rem;
-}
-
-.required {
-    color: #ef4444;
-    font-weight: 700;
-}
-
-.input-wrapper {
-    position: relative;
-}
-
-.input-wrapper input,
-.input-wrapper select,
-.input-wrapper textarea {
-    width: 100%;
-    padding: 1rem 1.25rem;
-    border: 2px solid #e5e7eb;
-    border-radius: 1rem;
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
     font-size: 1rem;
-    transition: all 0.3s ease;
-    background: white;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
-.input-wrapper input:focus,
-.input-wrapper select:focus,
-.input-wrapper textarea:focus {
-    outline: none;
-    border-color: #4f46e5;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
-    transform: translateY(-2px);
-}
-
-.input-focus-line {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0;
-    height: 3px;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    border-radius: 3px;
-    transition: width 0.3s ease;
-}
-
-.input-wrapper input:focus + .input-focus-line,
-.input-wrapper select:focus + .input-focus-line,
-.input-wrapper textarea:focus + .input-focus-line {
-    width: 100%;
-}
-
-/* Enhanced Submit Button */
-.form-actions {
-    margin-top: 2rem;
-    text-align: center;
-}
-
-.enhanced-submit-btn {
-    position: relative;
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+.submit-btn {
+    background: #3b82f6;
     color: white;
     border: none;
-    padding: 1.25rem 3rem;
-    border-radius: 1rem;
-    font-weight: 700;
-    font-size: 1.125rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
-    overflow: hidden;
-    min-width: 300px;
-}
-
-.enhanced-submit-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 15px 35px rgba(79, 70, 229, 0.4);
-}
-
-.enhanced-submit-btn:active {
-    transform: translateY(-1px);
-}
-
-.btn-content,
-.btn-loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-}
-
-/* LOB Specific Fields */
-.lob-specific-fields {
-    background: #f1f5f9;
-    border: 2px solid #e2e8f0;
-    border-radius: 1.5rem;
-    padding: 2rem;
-    margin-top: 1.5rem;
-    transition: all 0.3s ease;
-}
-
-.lob-specific-fields .form-group {
-    margin-bottom: 2rem;
-}
-
-.lob-specific-fields .form-group label {
-    display: block;
+    padding: 1rem;
+    border-radius: 0.5rem;
     font-weight: 600;
-    color: #374151;
-    margin-bottom: 1rem;
-    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
 }
 
-.lob-specific-fields .form-group input,
-.lob-specific-fields .form-group select {
-    width: 100%;
-    padding: 1rem 1.25rem;
-    border: 2px solid #e5e7eb;
-    border-radius: 1rem;
-    font-size: 1rem;
-    transition: all 0.3s ease;
-    background: white;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    margin-top: 0.5rem;
+.submit-btn:hover {
+    background: #2563eb;
 }
 
-.lob-specific-fields .form-group input:focus,
-.lob-specific-fields .form-group select:focus {
-    outline: none;
-    border-color: #4f46e5;
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
-    transform: translateY(-2px);
+.risk-result {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: #f8fafc;
+    border-radius: 0.5rem;
+    border: 1px solid #e2e8f0;
 }
 
 .section-title {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: 1.1rem;
+    font-weight: 600;
     color: #1e293b;
-    margin: 0 0 1.5rem 0;
-    padding-bottom: 1rem;
-    border-bottom: 3px solid #4f46e5;
+    margin: 1.5rem 0 1rem 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #3b82f6;
 }
 
-/* Risk Results & Notifications */
-.risk-result {
-    margin-top: 2rem;
-    padding: 2rem;
-    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-    border-radius: 1.5rem;
-    border: 2px solid #e2e8f0;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+.lob-specific-fields {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin-top: 1rem;
+    background: #fafbfc;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.risk-value.medium {
+    background: #fef3c7;
+    color: #d97706;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    font-weight: 700;
 }
 
 .risk-score-display {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-}
-
-.risk-value {
-    padding: 0.75rem 1.5rem;
-    border-radius: 1rem;
-    font-weight: 700;
-    font-size: 1.125rem;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    gap: 0.5rem;
+    margin-bottom: 1rem;
 }
 
 .risk-value.high {
-    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    background: #fef2f2;
     color: #dc2626;
-    border: 2px solid #f87171;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    font-weight: 700;
 }
 
 .risk-value.medium {
-    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    background: #fef3c7;
     color: #d97706;
-    border: 2px solid #fbbf24;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    font-weight: 700;
 }
 
 .risk-value.low {
-    background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+    background: #f0fdf4;
     color: #16a34a;
-    border: 2px solid #4ade80;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    font-weight: 700;
+}
+
+.risk-recommendation {
+    font-weight: 500;
+    color: #374151;
 }
 
 /* Success Notification */
 .success-notification {
     display: flex;
     align-items: center;
-    padding: 2rem;
+    padding: 1.5rem;
     margin: 2rem 0;
-    background: linear-gradient(135deg, #dcfce7, #bbf7d0);
-    border: 2px solid #4ade80;
-    border-radius: 1.5rem;
-    gap: 1.5rem;
-    box-shadow: 0 10px 25px rgba(34, 197, 94, 0.2);
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 0.75rem;
+    gap: 1rem;
 }
 
 .success-icon i {
-    font-size: 3rem;
+    font-size: 2.5rem;
     color: #16a34a;
 }
 
 .success-message h3 {
     margin: 0 0 0.5rem 0;
+    color: #16a34a;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.success-message p {
+    margin: 0;
     color: #166534;
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-size: 1rem;
 }
 
 #claim-id-display {
     font-weight: 700;
     color: #15803d;
-    background: #f0fdf4;
-    padding: 0.5rem 1rem;
-    border-radius: 0.75rem;
+    background: #dcfce7;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
     font-family: 'Monaco', 'Menlo', monospace;
-    font-size: 1.125rem;
-    border: 2px solid #22c55e;
 }
 
 /* Action Buttons */
@@ -903,83 +508,43 @@ function showSuccessMessage(claimId) {
 .action-button {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 1rem 2rem;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
     border: none;
-    border-radius: 1rem;
+    border-radius: 0.5rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.2s;
     text-decoration: none;
-    font-size: 1rem;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    font-size: 0.875rem;
 }
 
 .action-button.primary {
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    background: #3b82f6;
     color: white;
 }
 
 .action-button.primary:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 15px 35px rgba(79, 70, 229, 0.4);
+    background: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .action-button.secondary {
-    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    background: #f8fafc;
     color: #475569;
-    border: 2px solid #e2e8f0;
+    border: 1px solid #e2e8f0;
 }
 
 .action-button.secondary:hover {
-    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    background: #f1f5f9;
     border-color: #cbd5e1;
-    transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-    .hero-section {
-        flex-direction: column;
-        text-align: center;
-        gap: 2rem;
-    }
-    
-    .hero-content h1 {
-        font-size: 2.5rem;
-    }
-    
-    .hero-visual {
-        flex: none;
-    }
-    
-    .form-content {
-        padding: 2rem;
-    }
-    
-    .enhanced-submit-btn {
-        min-width: 250px;
-        padding: 1rem 2rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .modern-form-container {
-        padding: 1rem;
-    }
-    
-    .hero-content h1 {
-        font-size: 2rem;
-    }
-    
-    .form-content {
-        padding: 1.5rem;
-    }
-    
-    .form-section {
-        padding: 1.5rem;
-    }
+.action-button i {
+    font-size: 0.875rem;
 }
 </style>
 {% endblock %}
