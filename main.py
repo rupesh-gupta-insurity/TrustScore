@@ -1,4 +1,6 @@
 from flask import Flask, render_template, request, jsonify, make_response
+import os
+from models import db, Claim
 import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
@@ -14,7 +16,20 @@ import os
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+# Create Flask app with database configuration
 app = Flask(__name__)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or "a secret key"
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_recycle": 300,
+    "pool_pre_ping": True,
+}
+
+# Initialize database
+db.init_app(app)
+
+with app.app_context():
+    db.create_all()
 app.config['DEBUG'] = False  # Disable debug mode for production
 
 # In-memory data store for claims (replace with database in production)
@@ -97,39 +112,103 @@ class ClaimsDataStore:
         self.next_claim_id = 7
     
     def add_claim(self, claim_data: Dict) -> str:
+        """Add claim to database"""
         claim_id = f"CLM-2024-{self.next_claim_id:03d}"
-        claim_data['id'] = claim_id
-        claim_data['date'] = datetime.now().strftime('%Y-%m-%d')
-        claim_data['status'] = 'Under Review'
-        self.claims.append(claim_data)
-        self.next_claim_id += 1
-        logger.info(f"Added new claim: {claim_id}")
-        return claim_id
+        
+        # Create database claim object
+        claim = Claim(
+            id=claim_id,
+            claimant=claim_data.get('claimant'),
+            claim_type=claim_data.get('type'),
+            amount=float(claim_data.get('amount', 0)),
+            description=claim_data.get('description'),
+            lob=claim_data.get('lob'),
+            status='Under Review',
+            risk_score=float(claim_data.get('risk_score', 0)),
+            rating_score=float(claim_data.get('rating_score', 0)),
+            premium_category=claim_data.get('premium_category'),
+            is_fraud=bool(claim_data.get('is_fraud', False)),
+            fraud_probability=float(claim_data.get('fraud_probability', 0)),
+            reasons=claim_data.get('reasons', []),
+            # Inland marine fields
+            type_of_goods=claim_data.get('type_of_goods'),
+            transportation_method=claim_data.get('transportation_method'),
+            distance_covered=claim_data.get('distance_covered'),
+            frequency_of_transit=claim_data.get('frequency_of_transit'),
+            packaging_quality=claim_data.get('packaging_quality'),
+            claims_history=claim_data.get('claims_history'),
+            factor_breakdown=claim_data.get('factor_breakdown')
+        )
+        
+        try:
+            with app.app_context():
+                db.session.add(claim)
+                db.session.commit()
+                self.next_claim_id += 1
+                logger.info(f"Saved claim to database: {claim_id}")
+                return claim_id
+        except Exception as e:
+            logger.error(f"Error saving claim to database: {str(e)}")
+            if 'db' in locals():
+                db.session.rollback()
+            return claim_id
     
     def get_all_claims(self) -> List[Dict]:
-        return self.claims
+        """Get all claims from database"""
+        try:
+            with app.app_context():
+                claims = Claim.query.all()
+                return [claim.to_dict() for claim in claims]
+        except Exception as e:
+            logger.error(f"Error getting claims from database: {str(e)}")
+            return []
     
     def get_high_risk_claims(self, threshold: float = 0.7) -> List[Dict]:
-        return [c for c in self.claims if c.get('fraud_probability', 0) >= threshold]
+        """Get high-risk claims from database"""
+        try:
+            with app.app_context():
+                claims = Claim.query.filter(Claim.fraud_probability >= threshold).all()
+                return [claim.to_dict() for claim in claims]
+        except Exception as e:
+            logger.error(f"Error getting high-risk claims from database: {str(e)}")
+            return []
     
     def get_metrics(self) -> Dict:
-        total_claims = len(self.claims)
-        fraud_detected = len([c for c in self.claims if c.get('is_fraud', False)])
-        total_amount = sum(c.get('amount', 0) for c in self.claims)
-        amount_saved = sum(c.get('amount', 0) for c in self.claims if c.get('is_fraud', False))
-        
-        return {
-            'total_claims': total_claims,
-            'fraud_detected': fraud_detected,
-            'total_amount': total_amount,
-            'amount_saved': amount_saved
-        }
+        """Get metrics from database"""
+        try:
+            with app.app_context():
+                total_claims = Claim.query.count()
+                fraud_detected = Claim.query.filter(Claim.is_fraud == True).count()
+                total_amount = db.session.query(db.func.sum(Claim.amount)).scalar() or 0
+                amount_saved = db.session.query(db.func.sum(Claim.amount)).filter(Claim.is_fraud == True).scalar() or 0
+                
+                return {
+                    'total_claims': total_claims,
+                    'fraud_detected': fraud_detected,
+                    'total_amount': float(total_amount),
+                    'amount_saved': float(amount_saved)
+                }
+        except Exception as e:
+            logger.error(f"Error getting metrics from database: {str(e)}")
+            return {
+                'total_claims': 0,
+                'fraud_detected': 0,
+                'total_amount': 0,
+                'amount_saved': 0
+            }
     
     def get_lob_claims(self, lob: str) -> List[Dict]:
-        """Get claims filtered by Line of Business"""
-        if lob == 'all':
-            return self.claims
-        return [c for c in self.claims if c.get('lob') == lob]
+        """Get claims filtered by Line of Business from database"""
+        try:
+            with app.app_context():
+                if lob == 'all':
+                    claims = Claim.query.all()
+                else:
+                    claims = Claim.query.filter(Claim.lob == lob).all()
+                return [claim.to_dict() for claim in claims]
+        except Exception as e:
+            logger.error(f"Error getting LOB claims from database: {str(e)}")
+            return []
     
     def get_lob_metrics(self, lob: str) -> Dict:
         """Get metrics for specific Line of Business"""
