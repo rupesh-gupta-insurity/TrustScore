@@ -1,4 +1,6 @@
 from flask import Flask, render_template, request, jsonify, make_response
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.orm import DeclarativeBase
 import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
@@ -10,12 +12,45 @@ import logging
 from typing import Dict, List, Tuple
 import os
 
+
+class Base(DeclarativeBase):
+    pass
+
+
+db = SQLAlchemy(model_class=Base)
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 app = Flask(__name__)
 app.config['DEBUG'] = False  # Disable debug mode for production
+# Setup secret key, required by sessions
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or "a secret key"
+# Configure the database, relative to the app instance folder
+app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
+app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
+    "pool_recycle": 300,
+    "pool_pre_ping": True,
+}
+# Initialize the app with the extension, flask-sqlalchemy >= 3.0.x
+db.init_app(app)
+
+# Initialize database when app starts
+try:
+    with app.app_context():
+        # Make sure to import the models here or their tables won't be created
+        import models  # noqa: F401
+        db.create_all()
+        logger.info("Database initialized successfully")
+except Exception as e:
+    logger.warning(f"Database initialization failed: {e}. Using in-memory storage.")
+
+class Claim:
+    """Simple class to convert claim dictionaries to objects for template attribute access"""
+    def __init__(self, claim_dict):
+        for key, value in claim_dict.items():
+            setattr(self, key, value)
 
 # In-memory data store for claims (replace with database in production)
 class ClaimsDataStore:
@@ -666,7 +701,9 @@ def new_claim():
 def claims_management():
     """Claims management with dynamic data"""
     try:
-        claims = data_store.get_all_claims()
+        claims_data = data_store.get_all_claims()
+        # Convert dictionaries to objects for template attribute access
+        claims = [Claim(claim_dict) for claim_dict in claims_data]
         return render_template('claims_management.html', claims=claims)
     except Exception as e:
         logger.error(f"Error loading claims management: {str(e)}")
