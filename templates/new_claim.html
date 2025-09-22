@@ -209,13 +209,14 @@ function displayRiskResult(result, lob) {
     const resultDiv = document.getElementById('risk-result');
     const scoreElement = document.getElementById('risk-score-value');
     const recommendationElement = document.getElementById('risk-recommendation');
+    let recommendation = ''; // Declare recommendation variable at function scope
     
     if (lob === 'inland_marine') {
         // Display inland marine specific results
         scoreElement.textContent = `${result.rating_score}/10 - ${result.premium_category} Risk`;
         scoreElement.className = 'risk-value ' + (result.is_fraud ? 'high' : result.premium_category === 'Low' ? 'low' : 'medium');
         
-        let recommendation = `<strong>${result.rating_summary}</strong><br><br>`;
+        recommendation = `<strong>${result.rating_summary}</strong><br><br>`;
         recommendation += `<strong>PREMIUM CATEGORY:</strong> ${result.premium_category} (${result.confidence} confidence)<br><br>`;
         
         // Factor breakdown
@@ -246,7 +247,7 @@ function displayRiskResult(result, lob) {
         scoreElement.textContent = result.risk_score + '% - ' + result.category;
         scoreElement.className = 'risk-value ' + (result.is_fraud ? 'high' : 'low');
         
-        let recommendation = `CATEGORY: ${result.category} (${result.confidence} confidence)<br><br>`;
+        recommendation = `CATEGORY: ${result.category} (${result.confidence} confidence)<br><br>`;
         recommendation += `REASONS:<br>`;
         result.reasons.forEach(reason => {
             recommendation += `• ${reason}<br>`;
