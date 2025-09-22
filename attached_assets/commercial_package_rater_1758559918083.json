@@ -1,0 +1,52 @@
+{
+    "property_coverage": {
+        "building_construction": {
+            "weight": 0.1,
+            "risk_score": 6
+        },
+        "location_risk": {
+            "weight": 0.1,
+            "risk_score": 8
+        },
+        "fire_protection": {
+            "weight": 0.1,
+            "risk_score": 5
+        }
+    },
+    "liability_coverage": {
+        "business_type": {
+            "weight": 0.1,
+            "risk_score": 7
+        },
+        "customer_traffic": {
+            "weight": 0.1,
+            "risk_score": 6
+        },
+        "claims_history": {
+            "weight": 0.1,
+            "risk_score": 7
+        }
+    },
+    "business_interruption": {
+        "dependency_on_location": {
+            "weight": 0.05,
+            "risk_score": 6
+        },
+        "recovery_plan": {
+            "weight": 0.05,
+            "risk_score": 4
+        }
+    },
+    "crime_coverage": {
+        "security_measures": {
+            "weight": 0.1,
+            "risk_score": 5
+        },
+        "local_crime_rate": {
+            "weight": 0.1,
+            "risk_score": 9
+        }
+    },
+    "total_score": 5.800000000000001,
+    "premium_category": "Medium"
+}

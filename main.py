@@ -62,6 +62,9 @@ class ClaimsDataStore:
         # Define LOB to claim type mapping
         self.lob_claim_type_mapping = {
             'inland_marine': 'Marine Cargo Damage',
+            'general_liability': 'General Liability Claim',
+            'commercial_property': 'Commercial Property Damage',
+            'commercial_package': 'Commercial Package Claim',
             'auto': 'Vehicle Collision',
             'property': 'Property Damage', 
             'health': 'Medical',
@@ -502,6 +505,264 @@ PREMIUM_CATEGORIES = {
     "High": (7.1, 10.0)
 }
 
+# General Liability Rating Configuration
+GENERAL_LIABILITY_CONFIG = {
+    "business_type": {
+        "weight": 0.25,
+        "options": {
+            "Retail Store": 5,
+            "Restaurant": 7,
+            "Construction": 9,
+            "Healthcare": 6,
+            "Professional Services": 4,
+            "Manufacturing": 8,
+            "Real Estate": 5,
+            "Technology": 3,
+            "Education": 4,
+            "Transportation": 8
+        }
+    },
+    "premises_condition": {
+        "weight": 0.2,
+        "options": {
+            "Excellent": 2,
+            "Good": 4,
+            "Fair": 6,
+            "Poor": 8,
+            "Hazardous": 10
+        }
+    },
+    "customer_traffic": {
+        "weight": 0.2,
+        "options": {
+            "Very Low": 2,
+            "Low": 4,
+            "Moderate": 6,
+            "High": 8,
+            "Very High": 9
+        }
+    },
+    "safety_measures": {
+        "weight": 0.15,
+        "options": {
+            "Comprehensive": 2,
+            "Good": 4,
+            "Basic": 6,
+            "Minimal": 8,
+            "None": 10
+        }
+    },
+    "claims_history": {
+        "weight": 0.2,
+        "score_ranges": [
+            (0, 0, 2),
+            (1, 1, 4),
+            (2, 3, 6),
+            (4, 5, 8),
+            (6, 999, 10)
+        ]
+    }
+}
+
+# Commercial Property Rating Configuration
+COMMERCIAL_PROPERTY_CONFIG = {
+    "construction_type": {
+        "weight": 0.15,
+        "options": {
+            "Fire Resistive": 3,
+            "Non-Combustible": 4,
+            "Masonry Non-Combustible": 5,
+            "Joisted Masonry": 6,
+            "Frame": 8,
+            "Modified Fire Resistive": 4
+        }
+    },
+    "occupancy_type": {
+        "weight": 0.1,
+        "options": {
+            "Office": 4,
+            "Retail": 6,
+            "Warehouse": 5,
+            "Manufacturing": 8,
+            "Restaurant": 7,
+            "Hotel": 6,
+            "School": 3,
+            "Hospital": 5
+        }
+    },
+    "protection_level": {
+        "weight": 0.2,
+        "options": {
+            "Excellent": 2,
+            "Good": 4,
+            "Fair": 6,
+            "Poor": 8,
+            "None": 10
+        }
+    },
+    "exposure_level": {
+        "weight": 0.15,
+        "options": {
+            "Very Low": 2,
+            "Low": 4,
+            "Moderate": 6,
+            "High": 8,
+            "Very High": 10
+        }
+    },
+    "property_value": {
+        "weight": 0.1,
+        "score_ranges": [
+            (0, 100000, 3),
+            (100001, 500000, 4),
+            (500001, 1000000, 5),
+            (1000001, 5000000, 7),
+            (5000001, 999999999, 9)
+        ]
+    },
+    "location_risk": {
+        "weight": 0.1,
+        "options": {
+            "Very Low": 2,
+            "Low": 4,
+            "Moderate": 6,
+            "High": 8,
+            "Very High": 10
+        }
+    },
+    "claims_history": {
+        "weight": 0.1,
+        "score_ranges": [
+            (0, 0, 2),
+            (1, 1, 4),
+            (2, 3, 6),
+            (4, 5, 8),
+            (6, 999, 10)
+        ]
+    },
+    "business_type": {
+        "weight": 0.1,
+        "options": {
+            "Office": 4,
+            "Retail": 6,
+            "Manufacturing": 8,
+            "Healthcare": 5,
+            "Education": 3,
+            "Technology": 4,
+            "Food Service": 7,
+            "Construction": 9
+        }
+    }
+}
+
+# Commercial Package Rating Configuration
+COMMERCIAL_PACKAGE_CONFIG = {
+    "building_construction": {
+        "weight": 0.1,
+        "options": {
+            "Fire Resistive": 3,
+            "Non-Combustible": 4,
+            "Masonry Non-Combustible": 5,
+            "Joisted Masonry": 6,
+            "Frame": 8,
+            "Modified Fire Resistive": 4
+        }
+    },
+    "location_risk": {
+        "weight": 0.1,
+        "options": {
+            "Very Low": 2,
+            "Low": 4,
+            "Moderate": 6,
+            "High": 8,
+            "Very High": 10
+        }
+    },
+    "fire_protection": {
+        "weight": 0.1,
+        "options": {
+            "Excellent": 2,
+            "Good": 4,
+            "Fair": 6,
+            "Poor": 8,
+            "None": 10
+        }
+    },
+    "business_type": {
+        "weight": 0.1,
+        "options": {
+            "Office": 4,
+            "Retail": 6,
+            "Manufacturing": 8,
+            "Healthcare": 5,
+            "Education": 3,
+            "Technology": 4,
+            "Food Service": 7,
+            "Construction": 9
+        }
+    },
+    "customer_traffic": {
+        "weight": 0.1,
+        "options": {
+            "Very Low": 2,
+            "Low": 4,
+            "Moderate": 6,
+            "High": 8,
+            "Very High": 9
+        }
+    },
+    "claims_history": {
+        "weight": 0.1,
+        "score_ranges": [
+            (0, 0, 2),
+            (1, 1, 4),
+            (2, 3, 6),
+            (4, 5, 8),
+            (6, 999, 10)
+        ]
+    },
+    "dependency_on_location": {
+        "weight": 0.05,
+        "options": {
+            "Very Low": 2,
+            "Low": 4,
+            "Moderate": 6,
+            "High": 8,
+            "Very High": 10
+        }
+    },
+    "recovery_plan": {
+        "weight": 0.05,
+        "options": {
+            "Comprehensive": 2,
+            "Good": 4,
+            "Basic": 6,
+            "Minimal": 8,
+            "None": 10
+        }
+    },
+    "security_measures": {
+        "weight": 0.1,
+        "options": {
+            "Comprehensive": 2,
+            "Good": 4,
+            "Basic": 6,
+            "Minimal": 8,
+            "None": 10
+        }
+    },
+    "local_crime_rate": {
+        "weight": 0.1,
+        "options": {
+            "Very Low": 2,
+            "Low": 4,
+            "Moderate": 6,
+            "High": 8,
+            "Very High": 10
+        }
+    }
+}
+
 class InlandMarineRatingEngine:
     def __init__(self):
         self.config = INLAND_MARINE_CONFIG
@@ -638,9 +899,405 @@ class InlandMarineRatingEngine:
             
         return reasons
 
+class GeneralLiabilityRatingEngine:
+    def __init__(self):
+        self.config = GENERAL_LIABILITY_CONFIG
+        self.categories = PREMIUM_CATEGORIES
+        logger.info("General Liability Rating Engine initialized")
+    
+    def _get_range_score(self, value, score_ranges):
+        """Get risk score based on value ranges"""
+        try:
+            numeric_value = float(value) if value else 0
+            for min_val, max_val, score in score_ranges:
+                if min_val <= numeric_value <= max_val:
+                    return score
+            return 5  # Default score if no range matches
+        except (ValueError, TypeError):
+            return 5
+    
+    def _get_premium_category(self, total_score):
+        """Determine premium category based on total score"""
+        for category, (min_score, max_score) in self.categories.items():
+            if min_score <= total_score <= max_score:
+                return category
+        return "Medium"  # Default category
+    
+    def calculate_risk_score(self, claim_data: Dict) -> Dict:
+        """Calculate comprehensive general liability risk score"""
+        try:
+            total_score = 0
+            factor_scores = {}
+            
+            # Process each risk factor
+            for factor, config in self.config.items():
+                factor_value = claim_data.get(factor)
+                weight = config["weight"]
+                
+                if "options" in config:
+                    # Categorical factors
+                    risk_score = config["options"].get(factor_value, 5)  # Default 5 if not found
+                elif "score_ranges" in config:
+                    # Range-based factors
+                    risk_score = self._get_range_score(factor_value, config["score_ranges"])
+                else:
+                    risk_score = 5  # Default
+                
+                weighted_score = weight * risk_score
+                total_score += weighted_score
+                
+                factor_scores[factor] = {
+                    "value": factor_value,
+                    "risk_score": risk_score,
+                    "weight": weight,
+                    "weighted_score": round(weighted_score, 3)
+                }
+            
+            # Determine category and fraud indication
+            total_score = round(total_score, 2)
+            category = self._get_premium_category(total_score)
+            is_high_risk = total_score >= 7.0
+            fraud_probability = min(total_score / 10.0, 1.0)
+            
+            # Generate risk explanation
+            risk_reasons = self._generate_risk_reasons(claim_data, factor_scores)
+            
+            result = {
+                "lob": "general_liability",
+                "total_score": total_score,
+                "premium_category": category,
+                "factor_breakdown": factor_scores,
+                "is_high_risk": is_high_risk,
+                "fraud_probability": fraud_probability,
+                "confidence": "HIGH" if abs(fraud_probability - 0.5) > 0.3 else "MEDIUM",
+                "risk_reasons": risk_reasons,
+                "rating_summary": f"General Liability Rating: {total_score}/10 - {category} Risk"
+            }
+            
+            logger.info(f"General liability claim scored: {total_score} ({category})")
+            return result
+            
+        except Exception as e:
+            logger.error(f"Error in general liability rating: {str(e)}")
+            return {
+                "lob": "general_liability",
+                "total_score": 5.0,
+                "premium_category": "Medium",
+                "factor_breakdown": {},
+                "is_high_risk": False,
+                "fraud_probability": 0.5,
+                "confidence": "LOW",
+                "risk_reasons": ["Unable to process risk factors"],
+                "rating_summary": "General Liability Rating: 5.0/10 - Medium Risk"
+            }
+    
+    def _generate_risk_reasons(self, claim_data: Dict, factor_scores: Dict) -> List[str]:
+        """Generate human-readable risk assessment reasons"""
+        reasons = []
+        
+        for factor, scores in factor_scores.items():
+            risk_score = scores["risk_score"]
+            value = scores["value"]
+            
+            if factor == "business_type":
+                if risk_score >= 8:
+                    reasons.append(f"High-risk business type: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Low-risk business type: {value}")
+                    
+            elif factor == "premises_condition":
+                if risk_score >= 8:
+                    reasons.append(f"Poor premises condition increases liability risk")
+                elif risk_score <= 3:
+                    reasons.append(f"Excellent premises condition")
+                    
+            elif factor == "customer_traffic":
+                if risk_score >= 8:
+                    reasons.append(f"High customer traffic increases exposure")
+                elif risk_score <= 4:
+                    reasons.append(f"Low customer traffic reduces risk")
+                    
+            elif factor == "safety_measures":
+                if risk_score >= 8:
+                    reasons.append(f"Inadequate safety measures")
+                elif risk_score <= 3:
+                    reasons.append(f"Comprehensive safety measures in place")
+                    
+            elif factor == "claims_history":
+                if risk_score >= 8:
+                    reasons.append(f"High claims history indicates elevated risk")
+                elif risk_score <= 3:
+                    reasons.append(f"Clean claims history")
+        
+        if not reasons:
+            reasons.append("Standard risk factors across all categories")
+            
+        return reasons
+
+class CommercialPropertyRatingEngine:
+    def __init__(self):
+        self.config = COMMERCIAL_PROPERTY_CONFIG
+        self.categories = PREMIUM_CATEGORIES
+        logger.info("Commercial Property Rating Engine initialized")
+    
+    def _get_range_score(self, value, score_ranges):
+        """Get risk score based on value ranges"""
+        try:
+            numeric_value = float(value) if value else 0
+            for min_val, max_val, score in score_ranges:
+                if min_val <= numeric_value <= max_val:
+                    return score
+            return 5  # Default score if no range matches
+        except (ValueError, TypeError):
+            return 5
+    
+    def _get_premium_category(self, total_score):
+        """Determine premium category based on total score"""
+        for category, (min_score, max_score) in self.categories.items():
+            if min_score <= total_score <= max_score:
+                return category
+        return "Medium"  # Default category
+    
+    def calculate_risk_score(self, claim_data: Dict) -> Dict:
+        """Calculate comprehensive commercial property risk score"""
+        try:
+            total_score = 0
+            factor_scores = {}
+            
+            # Process each risk factor
+            for factor, config in self.config.items():
+                factor_value = claim_data.get(factor)
+                weight = config["weight"]
+                
+                if "options" in config:
+                    # Categorical factors
+                    risk_score = config["options"].get(factor_value, 5)  # Default 5 if not found
+                elif "score_ranges" in config:
+                    # Range-based factors
+                    risk_score = self._get_range_score(factor_value, config["score_ranges"])
+                else:
+                    risk_score = 5  # Default
+                
+                weighted_score = weight * risk_score
+                total_score += weighted_score
+                
+                factor_scores[factor] = {
+                    "value": factor_value,
+                    "risk_score": risk_score,
+                    "weight": weight,
+                    "weighted_score": round(weighted_score, 3)
+                }
+            
+            # Determine category and fraud indication
+            total_score = round(total_score, 2)
+            category = self._get_premium_category(total_score)
+            is_high_risk = total_score >= 7.0
+            fraud_probability = min(total_score / 10.0, 1.0)
+            
+            # Generate risk explanation
+            risk_reasons = self._generate_risk_reasons(claim_data, factor_scores)
+            
+            result = {
+                "lob": "commercial_property",
+                "total_score": total_score,
+                "premium_category": category,
+                "factor_breakdown": factor_scores,
+                "is_high_risk": is_high_risk,
+                "fraud_probability": fraud_probability,
+                "confidence": "HIGH" if abs(fraud_probability - 0.5) > 0.3 else "MEDIUM",
+                "risk_reasons": risk_reasons,
+                "rating_summary": f"Commercial Property Rating: {total_score}/10 - {category} Risk"
+            }
+            
+            logger.info(f"Commercial property claim scored: {total_score} ({category})")
+            return result
+            
+        except Exception as e:
+            logger.error(f"Error in commercial property rating: {str(e)}")
+            return {
+                "lob": "commercial_property",
+                "total_score": 5.0,
+                "premium_category": "Medium",
+                "factor_breakdown": {},
+                "is_high_risk": False,
+                "fraud_probability": 0.5,
+                "confidence": "LOW",
+                "risk_reasons": ["Unable to process risk factors"],
+                "rating_summary": "Commercial Property Rating: 5.0/10 - Medium Risk"
+            }
+    
+    def _generate_risk_reasons(self, claim_data: Dict, factor_scores: Dict) -> List[str]:
+        """Generate human-readable risk assessment reasons"""
+        reasons = []
+        
+        for factor, scores in factor_scores.items():
+            risk_score = scores["risk_score"]
+            value = scores["value"]
+            
+            if factor == "construction_type":
+                if risk_score >= 7:
+                    reasons.append(f"High-risk construction type: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Fire-resistant construction type: {value}")
+                    
+            elif factor == "protection_level":
+                if risk_score >= 8:
+                    reasons.append(f"Inadequate fire/security protection")
+                elif risk_score <= 3:
+                    reasons.append(f"Excellent protection systems")
+                    
+            elif factor == "exposure_level":
+                if risk_score >= 8:
+                    reasons.append(f"High exposure to external risks")
+                elif risk_score <= 4:
+                    reasons.append(f"Low exposure environment")
+                    
+            elif factor == "location_risk":
+                if risk_score >= 8:
+                    reasons.append(f"High-risk location")
+                elif risk_score <= 4:
+                    reasons.append(f"Low-risk location")
+        
+        if not reasons:
+            reasons.append("Standard risk factors across all categories")
+            
+        return reasons
+
+class CommercialPackageRatingEngine:
+    def __init__(self):
+        self.config = COMMERCIAL_PACKAGE_CONFIG
+        self.categories = PREMIUM_CATEGORIES
+        logger.info("Commercial Package Rating Engine initialized")
+    
+    def _get_range_score(self, value, score_ranges):
+        """Get risk score based on value ranges"""
+        try:
+            numeric_value = float(value) if value else 0
+            for min_val, max_val, score in score_ranges:
+                if min_val <= numeric_value <= max_val:
+                    return score
+            return 5  # Default score if no range matches
+        except (ValueError, TypeError):
+            return 5
+    
+    def _get_premium_category(self, total_score):
+        """Determine premium category based on total score"""
+        for category, (min_score, max_score) in self.categories.items():
+            if min_score <= total_score <= max_score:
+                return category
+        return "Medium"  # Default category
+    
+    def calculate_risk_score(self, claim_data: Dict) -> Dict:
+        """Calculate comprehensive commercial package risk score"""
+        try:
+            total_score = 0
+            factor_scores = {}
+            
+            # Process each risk factor
+            for factor, config in self.config.items():
+                factor_value = claim_data.get(factor)
+                weight = config["weight"]
+                
+                if "options" in config:
+                    # Categorical factors
+                    risk_score = config["options"].get(factor_value, 5)  # Default 5 if not found
+                elif "score_ranges" in config:
+                    # Range-based factors
+                    risk_score = self._get_range_score(factor_value, config["score_ranges"])
+                else:
+                    risk_score = 5  # Default
+                
+                weighted_score = weight * risk_score
+                total_score += weighted_score
+                
+                factor_scores[factor] = {
+                    "value": factor_value,
+                    "risk_score": risk_score,
+                    "weight": weight,
+                    "weighted_score": round(weighted_score, 3)
+                }
+            
+            # Determine category and fraud indication
+            total_score = round(total_score, 2)
+            category = self._get_premium_category(total_score)
+            is_high_risk = total_score >= 7.0
+            fraud_probability = min(total_score / 10.0, 1.0)
+            
+            # Generate risk explanation
+            risk_reasons = self._generate_risk_reasons(claim_data, factor_scores)
+            
+            result = {
+                "lob": "commercial_package",
+                "total_score": total_score,
+                "premium_category": category,
+                "factor_breakdown": factor_scores,
+                "is_high_risk": is_high_risk,
+                "fraud_probability": fraud_probability,
+                "confidence": "HIGH" if abs(fraud_probability - 0.5) > 0.3 else "MEDIUM",
+                "risk_reasons": risk_reasons,
+                "rating_summary": f"Commercial Package Rating: {total_score}/10 - {category} Risk"
+            }
+            
+            logger.info(f"Commercial package claim scored: {total_score} ({category})")
+            return result
+            
+        except Exception as e:
+            logger.error(f"Error in commercial package rating: {str(e)}")
+            return {
+                "lob": "commercial_package",
+                "total_score": 5.0,
+                "premium_category": "Medium",
+                "factor_breakdown": {},
+                "is_high_risk": False,
+                "fraud_probability": 0.5,
+                "confidence": "LOW",
+                "risk_reasons": ["Unable to process risk factors"],
+                "rating_summary": "Commercial Package Rating: 5.0/10 - Medium Risk"
+            }
+    
+    def _generate_risk_reasons(self, claim_data: Dict, factor_scores: Dict) -> List[str]:
+        """Generate human-readable risk assessment reasons"""
+        reasons = []
+        
+        for factor, scores in factor_scores.items():
+            risk_score = scores["risk_score"]
+            value = scores["value"]
+            
+            if factor == "building_construction":
+                if risk_score >= 7:
+                    reasons.append(f"High-risk construction type: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Fire-resistant construction: {value}")
+                    
+            elif factor == "fire_protection":
+                if risk_score >= 8:
+                    reasons.append(f"Inadequate fire protection")
+                elif risk_score <= 3:
+                    reasons.append(f"Excellent fire protection systems")
+                    
+            elif factor == "security_measures":
+                if risk_score >= 8:
+                    reasons.append(f"Inadequate security measures")
+                elif risk_score <= 3:
+                    reasons.append(f"Comprehensive security systems")
+                    
+            elif factor == "local_crime_rate":
+                if risk_score >= 8:
+                    reasons.append(f"High local crime rate")
+                elif risk_score <= 4:
+                    reasons.append(f"Low local crime rate")
+        
+        if not reasons:
+            reasons.append("Standard risk factors across all categories")
+            
+        return reasons
+
 # Initialize the models
 fraud_model = FraudDetectionModel()
 inland_marine_engine = InlandMarineRatingEngine()
+general_liability_engine = GeneralLiabilityRatingEngine()
+commercial_property_engine = CommercialPropertyRatingEngine()
+commercial_package_engine = CommercialPackageRatingEngine()
 
 @app.route('/')
 def dashboard():
@@ -758,6 +1415,117 @@ def score_claim_lob(lob_type):
             return jsonify({
                 'claim_id': claim_id,
                 'lob': 'inland_marine',
+                'rating_score': rating_result['total_score'],
+                'premium_category': rating_result['premium_category'],
+                'factor_breakdown': rating_result['factor_breakdown'],
+                'ml_fraud_score': ml_result['risk_score'],
+                'is_fraud': bool(rating_result['is_high_risk']),
+                'fraud_probability': float(rating_result['fraud_probability']),
+                'confidence': rating_result['confidence'],
+                'reasons': rating_result['risk_reasons'],
+                'rating_summary': rating_result['rating_summary']
+            })
+        
+        elif lob_type == 'general_liability':
+            # Use general liability specific rating engine
+            rating_result = general_liability_engine.calculate_risk_score(claim_data)
+            
+            # Also run general ML fraud detection for comparison
+            ml_result = fraud_model.predict_claim(claim_data)
+            
+            # Add LOB info and combine results
+            claim_data['lob'] = 'general_liability'
+            claim_data['type'] = data_store.get_claim_type_for_lob('general_liability')
+            claim_data['rating_score'] = rating_result['total_score']
+            claim_data['risk_score'] = int((rating_result['total_score'] / 10.0) * 100)
+            claim_data['premium_category'] = rating_result['premium_category']
+            claim_data['factor_breakdown'] = rating_result['factor_breakdown']
+            claim_data['is_fraud'] = rating_result['is_high_risk']
+            claim_data['fraud_probability'] = rating_result['fraud_probability']
+            claim_data['reasons'] = rating_result['risk_reasons']
+            claim_data['category'] = rating_result.get('category', 'LEGITIMATE')
+            claim_data['confidence'] = rating_result['confidence']
+            
+            # Add claim to data store
+            claim_id = data_store.add_claim(claim_data)
+            
+            return jsonify({
+                'claim_id': claim_id,
+                'lob': 'general_liability',
+                'rating_score': rating_result['total_score'],
+                'premium_category': rating_result['premium_category'],
+                'factor_breakdown': rating_result['factor_breakdown'],
+                'ml_fraud_score': ml_result['risk_score'],
+                'is_fraud': bool(rating_result['is_high_risk']),
+                'fraud_probability': float(rating_result['fraud_probability']),
+                'confidence': rating_result['confidence'],
+                'reasons': rating_result['risk_reasons'],
+                'rating_summary': rating_result['rating_summary']
+            })
+        
+        elif lob_type == 'commercial_property':
+            # Use commercial property specific rating engine
+            rating_result = commercial_property_engine.calculate_risk_score(claim_data)
+            
+            # Also run general ML fraud detection for comparison
+            ml_result = fraud_model.predict_claim(claim_data)
+            
+            # Add LOB info and combine results
+            claim_data['lob'] = 'commercial_property'
+            claim_data['type'] = data_store.get_claim_type_for_lob('commercial_property')
+            claim_data['rating_score'] = rating_result['total_score']
+            claim_data['risk_score'] = int((rating_result['total_score'] / 10.0) * 100)
+            claim_data['premium_category'] = rating_result['premium_category']
+            claim_data['factor_breakdown'] = rating_result['factor_breakdown']
+            claim_data['is_fraud'] = rating_result['is_high_risk']
+            claim_data['fraud_probability'] = rating_result['fraud_probability']
+            claim_data['reasons'] = rating_result['risk_reasons']
+            claim_data['category'] = rating_result.get('category', 'LEGITIMATE')
+            claim_data['confidence'] = rating_result['confidence']
+            
+            # Add claim to data store
+            claim_id = data_store.add_claim(claim_data)
+            
+            return jsonify({
+                'claim_id': claim_id,
+                'lob': 'commercial_property',
+                'rating_score': rating_result['total_score'],
+                'premium_category': rating_result['premium_category'],
+                'factor_breakdown': rating_result['factor_breakdown'],
+                'ml_fraud_score': ml_result['risk_score'],
+                'is_fraud': bool(rating_result['is_high_risk']),
+                'fraud_probability': float(rating_result['fraud_probability']),
+                'confidence': rating_result['confidence'],
+                'reasons': rating_result['risk_reasons'],
+                'rating_summary': rating_result['rating_summary']
+            })
+        
+        elif lob_type == 'commercial_package':
+            # Use commercial package specific rating engine
+            rating_result = commercial_package_engine.calculate_risk_score(claim_data)
+            
+            # Also run general ML fraud detection for comparison
+            ml_result = fraud_model.predict_claim(claim_data)
+            
+            # Add LOB info and combine results
+            claim_data['lob'] = 'commercial_package'
+            claim_data['type'] = data_store.get_claim_type_for_lob('commercial_package')
+            claim_data['rating_score'] = rating_result['total_score']
+            claim_data['risk_score'] = int((rating_result['total_score'] / 10.0) * 100)
+            claim_data['premium_category'] = rating_result['premium_category']
+            claim_data['factor_breakdown'] = rating_result['factor_breakdown']
+            claim_data['is_fraud'] = rating_result['is_high_risk']
+            claim_data['fraud_probability'] = rating_result['fraud_probability']
+            claim_data['reasons'] = rating_result['risk_reasons']
+            claim_data['category'] = rating_result.get('category', 'LEGITIMATE')
+            claim_data['confidence'] = rating_result['confidence']
+            
+            # Add claim to data store
+            claim_id = data_store.add_claim(claim_data)
+            
+            return jsonify({
+                'claim_id': claim_id,
+                'lob': 'commercial_package',
                 'rating_score': rating_result['total_score'],
                 'premium_category': rating_result['premium_category'],
                 'factor_breakdown': rating_result['factor_breakdown'],
