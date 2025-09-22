@@ -260,16 +260,6 @@
                                             {% endfor %}
                                         </div>
                                         
-                                        <div class="factor-summary">
-                                            <div class="summary-item">
-                                                <span class="summary-label">Total Weighted Score:</span>
-                                                <span class="summary-value">{{ claim.rating_score or 'N/A' }}/10</span>
-                                            </div>
-                                            <div class="summary-item">
-                                                <span class="summary-label">Risk Classification:</span>
-                                                <span class="summary-value">{{ claim.premium_category or 'N/A' }} Risk</span>
-                                            </div>
-                                        </div>
                                     </div>
                                     {% endif %}
                                 </div>
@@ -1262,36 +1252,6 @@ document.addEventListener('DOMContentLoaded', function() {
     font-weight: 600;
 }
 
-.factor-summary {
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-    border: 1px solid #e2e8f0;
-    border-radius: 0.75rem;
-    padding: 1.5rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.summary-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.summary-label {
-    font-size: 0.75rem;
-    color: #6b7280;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
-}
-
-.summary-value {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: #1f2937;
-}
 
 /* Claim Info Card */
 .claim-info-card {
@@ -1715,11 +1675,6 @@ document.addEventListener('DOMContentLoaded', function() {
         grid-template-columns: 1fr 1fr;
     }
     
-    .factor-summary {
-        flex-direction: column;
-        gap: 1rem;
-        text-align: center;
-    }
 }
 
 @media (max-width: 640px) {
