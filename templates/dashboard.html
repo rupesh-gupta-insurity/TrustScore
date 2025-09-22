@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="filter-section">
+        <label for="line-of-business">Filter by Line of Business</label>
+        <p class="filter-subtitle">View data specific to insurance product lines</p>
+        <select id="line-of-business" class="filter-select">
+            <option value="all">All Lines of Business</option>
+            <option value="auto">Auto Insurance</option>
+            <option value="property">Property Insurance</option>
+            <option value="life">Life Insurance</option>
+            <option value="health">Health Insurance</option>
+        </select>
+    </div>
+
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="metric-content">
+                <h3>Total Claims</h3>
+                <div class="metric-value">{{ metrics.total_claims }}</div>
+                <div class="metric-change positive">+12% from last month</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon fraud">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="metric-content">
+                <h3>Fraud Detected</h3>
+                <div class="metric-value">{{ metrics.fraud_detected }}</div>
+                <div class="metric-change negative">-5% from last month</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon amount">
+                <i class="fas fa-dollar-sign"></i>
+            </div>
+            <div class="metric-content">
+                <h3>Total Amount</h3>
+                <div class="metric-value">${{ "{:,}".format(metrics.total_amount) }}</div>
+                <div class="metric-change positive">+8% from last month</div>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon saved">
+                <i class="fas fa-piggy-bank"></i>
+            </div>
+            <div class="metric-content">
+                <h3>Amount Saved</h3>
+                <div class="metric-value">${{ "{:,}".format(metrics.amount_saved) }}</div>
+                <div class="metric-change positive">+25% from last month</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="high-risk-section">
+        <h2>High-Risk Claims Requiring Attention</h2>
+        <p class="section-subtitle">Claims flagged with high fraud probability</p>
+        
+        <div class="claims-table">
+            {% for claim in high_risk_claims %}
+            <div class="claim-row">
+                <div class="claim-info">
+                    <div class="claim-id">{{ claim.id }} - {{ claim.claimant }}</div>
+                    <div class="claim-details">{{ claim.type }} • ${{ "{:,}".format(claim.amount) }}</div>
+                </div>
+                <div class="risk-score">
+                    <span class="risk-label">Risk Score:</span>
+                    <span class="risk-value high">{{ claim.risk_score }}%</span>
+                </div>
+                <button class="investigate-btn">Investigate</button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

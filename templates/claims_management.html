@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Claims Management - Insurance Fraud Detection Dashboard{% endblock %}
+{% block header %}Claims Management{% endblock %}
+
+{% block content %}
+<div class="claims-management">
+    <div class="claims-header">
+        <h2>All Claims</h2>
+        <div class="claims-stats">
+            <span class="stat">Total: {{ claims|length }}</span>
+            <span class="stat">High Risk: {{ claims|selectattr('risk_score', 'ge', 70)|list|length }}</span>
+        </div>
+    </div>
+    
+    <div class="claims-table-container">
+        <table class="claims-table-full">
+            <thead>
+                <tr>
+                    <th>Claim ID</th>
+                    <th>Claimant</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Date</th>
+                    <th>Risk Score</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for claim in claims %}
+                <tr class="claim-table-row">
+                    <td class="claim-id-cell">{{ claim.id }}</td>
+                    <td>{{ claim.claimant }}</td>
+                    <td>{{ claim.type }}</td>
+                    <td>${{ "{:,}".format(claim.amount) }}</td>
+                    <td>{{ claim.date }}</td>
+                    <td>
+                        <span class="risk-badge {% if claim.risk_score >= 70 %}high{% elif claim.risk_score >= 40 %}medium{% else %}low{% endif %}">
+                            {{ claim.risk_score }}%
+                        </span>
+                    </td>
+                    <td>
+                        <span class="status-badge {{ claim.status.lower().replace(' ', '-') }}">
+                            {{ claim.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view">View</button>
+                            {% if claim.risk_score >= 70 %}
+                            <button class="action-btn investigate">Investigate</button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.claims-management {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.claims-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.claims-header h2 {
+    color: #1e293b;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.claims-stats {
+    display: flex;
+    gap: 1rem;
+}
+
+.stat {
+    background: #f1f5f9;
+    padding: 0.5rem 1rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #475569;
+}
+
+.claims-table-container {
+    overflow-x: auto;
+}
+
+.claims-table-full {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+}
+
+.claims-table-full th {
+    background: #f8fafc;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #374151;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.claims-table-full td {
+    padding: 1rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.claim-table-row:hover {
+    background: #f9fafb;
+}
+
+.claim-id-cell {
+    font-family: 'Monaco', 'Menlo', monospace;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #3b82f6;
+}
+
+.risk-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.risk-badge.high {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.risk-badge.medium {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.risk-badge.low {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.status-badge.under-review {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.status-badge.approved {
+    background: #f0fdf4;
+    color: #16a34a;
+}
+
+.status-badge.processing {
+    background: #e0f2fe;
+    color: #0288d1;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.action-btn {
+    padding: 0.375rem 0.75rem;
+    border: none;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.action-btn.view {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.action-btn.view:hover {
+    background: #e2e8f0;
+}
+
+.action-btn.investigate {
+    background: #dc2626;
+    color: white;
+}
+
+.action-btn.investigate:hover {
+    background: #b91c1c;
+}
+</style>
+{% endblock %}

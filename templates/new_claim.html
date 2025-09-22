@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}New Claim - Insurance Fraud Detection Dashboard{% endblock %}
+{% block header %}New Claim Submission{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-card">
+        <h2>Submit New Insurance Claim</h2>
+        <form id="new-claim-form" class="claim-form">
+            <div class="form-group">
+                <label for="claimant-name">Claimant Name</label>
+                <input type="text" id="claimant-name" name="claimant" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="claim-type">Claim Type</label>
+                <select id="claim-type" name="type" required>
+                    <option value="">Select claim type</option>
+                    <option value="Vehicle Collision">Vehicle Collision</option>
+                    <option value="Property Damage">Property Damage</option>
+                    <option value="Theft">Theft</option>
+                    <option value="Medical">Medical</option>
+                    <option value="Accidental Death">Accidental Death</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="claim-amount">Claim Amount ($)</label>
+                <input type="number" id="claim-amount" name="amount" min="0" step="0.01" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4"></textarea>
+            </div>
+            
+            <button type="submit" class="submit-btn">Submit Claim & Get Risk Score</button>
+        </form>
+        
+        <div id="risk-result" class="risk-result" style="display: none;">
+            <h3>Risk Assessment Result</h3>
+            <div class="risk-score-display">
+                <span class="risk-label">Risk Score:</span>
+                <span id="risk-score-value" class="risk-value"></span>
+            </div>
+            <div id="risk-recommendation" class="risk-recommendation"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('new-claim-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        claimant: document.getElementById('claimant-name').value,
+        type: document.getElementById('claim-type').value,
+        amount: parseFloat(document.getElementById('claim-amount').value),
+        description: document.getElementById('description').value
+    };
+    
+    try {
+        const response = await fetch('/api/score-claim', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        displayRiskResult(result);
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error processing claim. Please try again.');
+    }
+});
+
+function displayRiskResult(result) {
+    const resultDiv = document.getElementById('risk-result');
+    const scoreElement = document.getElementById('risk-score-value');
+    const recommendationElement = document.getElementById('risk-recommendation');
+    
+    // Display the risk score and category
+    scoreElement.textContent = result.risk_score + '% - ' + result.category;
+    scoreElement.className = 'risk-value ' + (result.is_fraud ? 'high' : 'low');
+    
+    // Create comprehensive recommendation
+    let recommendation = `CATEGORY: ${result.category} (${result.confidence} confidence)<br><br>`;
+    recommendation += `REASONS:<br>`;
+    result.reasons.forEach(reason => {
+        recommendation += `• ${reason}<br>`;
+    });
+    
+    if (result.is_fraud) {
+        recommendation += `<br>ACTION: This claim requires immediate investigation before approval.`;
+    } else {
+        recommendation += `<br>ACTION: This claim can proceed through normal processing.`;
+    }
+    
+    recommendationElement.innerHTML = recommendation;
+    resultDiv.style.display = 'block';
+}
+</script>
+
+<style>
+.form-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.form-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.form-card h2 {
+    margin-bottom: 1.5rem;
+    color: #1e293b;
+}
+
+.claim-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+    color: #374151;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+}
+
+.submit-btn {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.submit-btn:hover {
+    background: #2563eb;
+}
+
+.risk-result {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: #f8fafc;
+    border-radius: 0.5rem;
+    border: 1px solid #e2e8f0;
+}
+
+.risk-score-display {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.risk-value.high {
+    background: #fef2f2;
+    color: #dc2626;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    font-weight: 700;
+}
+
+.risk-value.medium {
+    background: #fef3c7;
+    color: #d97706;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    font-weight: 700;
+}
+
+.risk-value.low {
+    background: #f0fdf4;
+    color: #16a34a;
+    padding: 0.5rem 1rem;
+    border-radius: 0.25rem;
+    font-weight: 700;
+}
+
+.risk-recommendation {
+    font-weight: 500;
+    color: #374151;
+}
+</style>
+{% endblock %}
