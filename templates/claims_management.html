@@ -9,7 +9,9 @@
         <h2>All Claims</h2>
         <div class="claims-stats">
             <span class="stat">Total: {{ claims|length }}</span>
-            <span class="stat">High Risk: {{ claims|selectattr('risk_score', 'ge', 70)|list|length }}</span>
+            <span class="stat high-risk">High Risk: {{ claims|selectattr('risk_score', 'ge', 70)|list|length }}</span>
+            <span class="stat fraud">Fraud Flagged: {{ claims|selectattr('is_fraud', 'equalto', true)|list|length }}</span>
+            <span class="stat avg-risk">Avg Risk: {{ "%.1f"|format((claims|map(attribute='risk_score')|sum / claims|length) if claims else 0) }}%</span>
         </div>
     </div>
     
@@ -22,23 +24,39 @@
                     <th>Type</th>
                     <th>Amount</th>
                     <th>Date</th>
-                    <th>Risk Score</th>
+                    <th>Risk Assessment</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for claim in claims %}
-                <tr class="claim-table-row">
+                <tr class="claim-table-row" data-claim-id="{{ claim.id }}">
                     <td class="claim-id-cell">{{ claim.id }}</td>
                     <td>{{ claim.claimant }}</td>
-                    <td>{{ claim.type }}</td>
+                    <td>
+                        <div class="type-cell">
+                            <span class="claim-type">{{ claim.type }}</span>
+                            {% if claim.is_fraud %}
+                            <span class="fraud-indicator" title="Flagged for potential fraud">⚠️</span>
+                            {% endif %}
+                        </div>
+                    </td>
                     <td>${{ "{:,}".format(claim.amount) }}</td>
                     <td>{{ claim.date }}</td>
-                    <td>
-                        <span class="risk-badge {% if claim.risk_score >= 70 %}high{% elif claim.risk_score >= 40 %}medium{% else %}low{% endif %}">
-                            {{ claim.risk_score }}%
-                        </span>
+                    <td class="risk-assessment-cell">
+                        <div class="risk-summary">
+                            <span class="risk-badge {% if claim.risk_score >= 70 %}high{% elif claim.risk_score >= 40 %}medium{% else %}low{% endif %}">
+                                {{ claim.risk_score }}%
+                            </span>
+                            <div class="risk-details">
+                                <span class="risk-category">{{ claim.category or 'N/A' }}</span>
+                                <span class="risk-confidence">{{ claim.confidence or 'N/A' }} confidence</span>
+                                {% if claim.premium_category %}
+                                <span class="premium-category">{{ claim.premium_category }} Premium</span>
+                                {% endif %}
+                            </div>
+                        </div>
                     </td>
                     <td>
                         <span class="status-badge {{ claim.status.lower().replace(' ', '-') }}">
@@ -47,10 +65,102 @@
                     </td>
                     <td>
                         <div class="action-buttons">
-                            <button class="action-btn view">View</button>
+                            <button class="action-btn view" onclick="toggleDetails('{{ claim.id }}')">
+                                <i class="fas fa-eye"></i> Details
+                            </button>
                             {% if claim.risk_score >= 70 %}
-                            <button class="action-btn investigate">Investigate</button>
+                            <button class="action-btn investigate">
+                                <i class="fas fa-search"></i> Investigate
+                            </button>
                             {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                <tr class="claim-details-row" id="details-{{ claim.id }}" style="display: none;">
+                    <td colspan="8">
+                        <div class="claim-details-content">
+                            <div class="details-header">
+                                <h4>Risk Assessment Details for {{ claim.id }}</h4>
+                                <button class="close-details" onclick="toggleDetails('{{ claim.id }}')">&times;</button>
+                            </div>
+                            
+                            <div class="details-grid">
+                                <div class="detail-section">
+                                    <h5>Risk Analysis</h5>
+                                    <div class="detail-item">
+                                        <label>Category:</label>
+                                        <span class="category-value {% if claim.is_fraud %}fraud{% else %}legitimate{% endif %}">
+                                            {{ claim.category or 'Unknown' }}
+                                        </span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Confidence Level:</label>
+                                        <span>{{ claim.confidence or 'N/A' }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Fraud Flag:</label>
+                                        <span class="{% if claim.is_fraud %}fraud-yes{% else %}fraud-no{% endif %}">
+                                            {{ 'Yes' if claim.is_fraud else 'No' }}
+                                        </span>
+                                    </div>
+                                    {% if claim.premium_category %}
+                                    <div class="detail-item">
+                                        <label>Premium Category:</label>
+                                        <span>{{ claim.premium_category }}</span>
+                                    </div>
+                                    {% endif %}
+                                    {% if claim.rating_score %}
+                                    <div class="detail-item">
+                                        <label>Rating Score:</label>
+                                        <span>{{ claim.rating_score }}/10</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="detail-section">
+                                    <h5>Risk Factors & Reasons</h5>
+                                    {% if claim.reasons %}
+                                    <ul class="risk-reasons">
+                                        {% for reason in claim.reasons %}
+                                        <li>{{ reason }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                    {% endif %}
+                                    
+                                    {% if claim.factor_breakdown %}
+                                    <h6>Factor Breakdown:</h6>
+                                    <div class="factor-breakdown">
+                                        {% for factor, data in claim.factor_breakdown.items() %}
+                                        <div class="factor-item">
+                                            <span class="factor-name">{{ factor.replace('_', ' ').title() }}:</span>
+                                            <span class="factor-value">{{ data.value }}</span>
+                                            <span class="factor-score">(Score: {{ data.risk_score }}, Weight: {{ (data.weight * 100)|round(1) }}%)</span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="detail-section">
+                                    <h5>Claim Information</h5>
+                                    <div class="detail-item">
+                                        <label>Description:</label>
+                                        <span>{{ claim.description or 'No description provided' }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <label>Processing Recommendation:</label>
+                                        <span class="processing-rec {% if claim.is_fraud %}high-risk{% elif claim.risk_score >= 40 %}medium-risk{% else %}low-risk{% endif %}">
+                                            {% if claim.is_fraud %}
+                                                Requires detailed investigation and additional documentation
+                                            {% elif claim.risk_score >= 40 %}
+                                                Standard processing with routine verification
+                                            {% else %}
+                                                Can proceed through expedited processing
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </td>
                 </tr>
@@ -59,6 +169,35 @@
         </table>
     </div>
 </div>
+
+<script>
+function toggleDetails(claimId) {
+    const detailsRow = document.getElementById(`details-${claimId}`);
+    const isVisible = detailsRow.style.display !== 'none';
+    
+    // Hide all other detail rows
+    document.querySelectorAll('.claim-details-row').forEach(row => {
+        row.style.display = 'none';
+    });
+    
+    // Toggle current row
+    if (!isVisible) {
+        detailsRow.style.display = 'table-row';
+        // Update button text
+        const button = document.querySelector(`[data-claim-id="${claimId}"] .action-btn.view`);
+        button.innerHTML = '<i class="fas fa-eye-slash"></i> Hide';
+        
+        // Smooth scroll to details
+        setTimeout(() => {
+            detailsRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+    } else {
+        // Update button text back
+        const button = document.querySelector(`[data-claim-id="${claimId}"] .action-btn.view`);
+        button.innerHTML = '<i class="fas fa-eye"></i> Details';
+    }
+}
+</script>
 
 <style>
 .claims-management {
@@ -207,6 +346,263 @@
 
 .action-btn.investigate:hover {
     background: #b91c1c;
+}
+
+/* Enhanced Statistics */
+.stat.high-risk {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.stat.fraud {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    font-weight: 600;
+}
+
+.stat.avg-risk {
+    background: #f0f9ff;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+}
+
+/* Enhanced Type Cell */
+.type-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.fraud-indicator {
+    font-size: 1rem;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Enhanced Risk Assessment Cell */
+.risk-assessment-cell {
+    min-width: 180px;
+}
+
+.risk-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.risk-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.risk-category {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.risk-confidence {
+    font-size: 0.7rem;
+    color: #6b7280;
+    text-transform: uppercase;
+}
+
+.premium-category {
+    font-size: 0.7rem;
+    color: #7c3aed;
+    font-weight: 500;
+}
+
+/* Detailed View Styling */
+.claim-details-row {
+    background: #f8fafc !important;
+}
+
+.claim-details-content {
+    padding: 1.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    margin: 0.5rem;
+    background: white;
+}
+
+.details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.details-header h4 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.close-details {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 0.25rem;
+    transition: all 0.2s;
+}
+
+.close-details:hover {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.detail-section {
+    background: #f9fafb;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #f3f4f6;
+}
+
+.detail-section h5 {
+    margin: 0 0 1rem 0;
+    color: #374151;
+    font-size: 1rem;
+    font-weight: 600;
+    border-bottom: 2px solid #e5e7eb;
+    padding-bottom: 0.5rem;
+}
+
+.detail-section h6 {
+    margin: 1rem 0 0.5rem 0;
+    color: #4b5563;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+    gap: 1rem;
+}
+
+.detail-item label {
+    font-weight: 600;
+    color: #4b5563;
+    font-size: 0.875rem;
+    min-width: 120px;
+}
+
+.detail-item span {
+    color: #1f2937;
+    font-size: 0.875rem;
+    text-align: right;
+    flex: 1;
+}
+
+.category-value.fraud {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.category-value.legitimate {
+    color: #16a34a;
+    font-weight: 600;
+}
+
+.fraud-yes {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.fraud-no {
+    color: #16a34a;
+    font-weight: 600;
+}
+
+.processing-rec {
+    font-size: 0.875rem;
+    padding: 0.5rem;
+    border-radius: 0.375rem;
+    font-weight: 500;
+}
+
+.processing-rec.high-risk {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.processing-rec.medium-risk {
+    background: #fef3c7;
+    color: #d97706;
+    border: 1px solid #fed7aa;
+}
+
+.processing-rec.low-risk {
+    background: #f0fdf4;
+    color: #16a34a;
+    border: 1px solid #bbf7d0;
+}
+
+.risk-reasons {
+    margin: 0;
+    padding-left: 1rem;
+}
+
+.risk-reasons li {
+    margin-bottom: 0.25rem;
+    color: #374151;
+    font-size: 0.875rem;
+}
+
+.factor-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.factor-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    background: white;
+    border-radius: 0.25rem;
+    border: 1px solid #e5e7eb;
+}
+
+.factor-name {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.8rem;
+}
+
+.factor-value {
+    color: #1f2937;
+    font-size: 0.875rem;
+}
+
+.factor-score {
+    color: #6b7280;
+    font-size: 0.75rem;
+    font-style: italic;
 }
 </style>
 {% endblock %}
