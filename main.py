@@ -739,11 +739,14 @@ def score_claim_lob(lob_type):
             claim_data['lob'] = 'inland_marine'
             claim_data['type'] = data_store.get_claim_type_for_lob('inland_marine')
             claim_data['rating_score'] = rating_result['total_score']
+            claim_data['risk_score'] = rating_result['total_score']  # Map rating_score to risk_score for database
             claim_data['premium_category'] = rating_result['premium_category']
             claim_data['factor_breakdown'] = rating_result['factor_breakdown']
             claim_data['is_fraud'] = rating_result['is_high_risk']
             claim_data['fraud_probability'] = rating_result['fraud_probability']
             claim_data['reasons'] = rating_result['risk_reasons']
+            claim_data['category'] = rating_result.get('category', 'LEGITIMATE')
+            claim_data['confidence'] = rating_result['confidence']
             
             # Add claim to data store
             claim_id = data_store.add_claim(claim_data)
