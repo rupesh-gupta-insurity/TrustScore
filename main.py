@@ -797,15 +797,22 @@ class InlandMarineRatingEngine:
             for factor, config in self.config.items():
                 factor_value = claim_data.get(factor)
                 weight = config["weight"]
+                used_default = False
                 
                 if "options" in config:
                     # Categorical factors
-                    risk_score = config["options"].get(factor_value, 5)  # Default 5 if not found
+                    if factor_value in config["options"]:
+                        risk_score = config["options"][factor_value]
+                    else:
+                        risk_score = 5  # Default
+                        used_default = True
+                        logger.warning(f"Commercial Property: Unknown {factor} value '{factor_value}', using default score 5. Valid options: {list(config['options'].keys())}")
                 elif "score_ranges" in config:
                     # Range-based factors
                     risk_score = self._get_range_score(factor_value, config["score_ranges"])
                 else:
                     risk_score = 5  # Default
+                    used_default = True
                 
                 weighted_score = weight * risk_score
                 total_score += weighted_score
@@ -814,7 +821,8 @@ class InlandMarineRatingEngine:
                     "value": factor_value,
                     "risk_score": risk_score,
                     "weight": weight,
-                    "weighted_score": round(weighted_score, 3)
+                    "weighted_score": round(weighted_score, 3),
+                    "used_default": used_default
                 }
             
             # Determine category and fraud indication
@@ -933,15 +941,22 @@ class GeneralLiabilityRatingEngine:
             for factor, config in self.config.items():
                 factor_value = claim_data.get(factor)
                 weight = config["weight"]
+                used_default = False
                 
                 if "options" in config:
                     # Categorical factors
-                    risk_score = config["options"].get(factor_value, 5)  # Default 5 if not found
+                    if factor_value in config["options"]:
+                        risk_score = config["options"][factor_value]
+                    else:
+                        risk_score = 5  # Default
+                        used_default = True
+                        logger.warning(f"General Liability: Unknown {factor} value '{factor_value}', using default score 5. Valid options: {list(config['options'].keys())}")
                 elif "score_ranges" in config:
                     # Range-based factors
                     risk_score = self._get_range_score(factor_value, config["score_ranges"])
                 else:
                     risk_score = 5  # Default
+                    used_default = True
                 
                 weighted_score = weight * risk_score
                 total_score += weighted_score
@@ -950,7 +965,8 @@ class GeneralLiabilityRatingEngine:
                     "value": factor_value,
                     "risk_score": risk_score,
                     "weight": weight,
-                    "weighted_score": round(weighted_score, 3)
+                    "weighted_score": round(weighted_score, 3),
+                    "used_default": used_default
                 }
             
             # Determine category and fraud indication
@@ -973,6 +989,11 @@ class GeneralLiabilityRatingEngine:
                 "risk_reasons": risk_reasons,
                 "rating_summary": f"General Liability Rating: {total_score}/10 - {category} Risk"
             }
+            
+            # Log any defaults used for visibility
+            defaults_used = [f for f, data in factor_scores.items() if data.get("used_default", False)]
+            if defaults_used:
+                logger.info(f"General Liability claim used defaults for factors: {defaults_used}")
             
             logger.info(f"General liability claim scored: {total_score} ({category})")
             return result
@@ -1068,15 +1089,22 @@ class CommercialPropertyRatingEngine:
             for factor, config in self.config.items():
                 factor_value = claim_data.get(factor)
                 weight = config["weight"]
+                used_default = False
                 
                 if "options" in config:
                     # Categorical factors
-                    risk_score = config["options"].get(factor_value, 5)  # Default 5 if not found
+                    if factor_value in config["options"]:
+                        risk_score = config["options"][factor_value]
+                    else:
+                        risk_score = 5  # Default
+                        used_default = True
+                        logger.warning(f"Commercial Property: Unknown {factor} value '{factor_value}', using default score 5. Valid options: {list(config['options'].keys())}")
                 elif "score_ranges" in config:
                     # Range-based factors
                     risk_score = self._get_range_score(factor_value, config["score_ranges"])
                 else:
                     risk_score = 5  # Default
+                    used_default = True
                 
                 weighted_score = weight * risk_score
                 total_score += weighted_score
@@ -1085,7 +1113,8 @@ class CommercialPropertyRatingEngine:
                     "value": factor_value,
                     "risk_score": risk_score,
                     "weight": weight,
-                    "weighted_score": round(weighted_score, 3)
+                    "weighted_score": round(weighted_score, 3),
+                    "used_default": used_default
                 }
             
             # Determine category and fraud indication
@@ -1108,6 +1137,11 @@ class CommercialPropertyRatingEngine:
                 "risk_reasons": risk_reasons,
                 "rating_summary": f"Commercial Property Rating: {total_score}/10 - {category} Risk"
             }
+            
+            # Log any defaults used for visibility
+            defaults_used = [f for f, data in factor_scores.items() if data.get("used_default", False)]
+            if defaults_used:
+                logger.info(f"Commercial Property claim used defaults for factors: {defaults_used}")
             
             logger.info(f"Commercial property claim scored: {total_score} ({category})")
             return result
@@ -1197,15 +1231,22 @@ class CommercialPackageRatingEngine:
             for factor, config in self.config.items():
                 factor_value = claim_data.get(factor)
                 weight = config["weight"]
+                used_default = False
                 
                 if "options" in config:
                     # Categorical factors
-                    risk_score = config["options"].get(factor_value, 5)  # Default 5 if not found
+                    if factor_value in config["options"]:
+                        risk_score = config["options"][factor_value]
+                    else:
+                        risk_score = 5  # Default
+                        used_default = True
+                        logger.warning(f"Commercial Property: Unknown {factor} value '{factor_value}', using default score 5. Valid options: {list(config['options'].keys())}")
                 elif "score_ranges" in config:
                     # Range-based factors
                     risk_score = self._get_range_score(factor_value, config["score_ranges"])
                 else:
                     risk_score = 5  # Default
+                    used_default = True
                 
                 weighted_score = weight * risk_score
                 total_score += weighted_score
@@ -1214,7 +1255,8 @@ class CommercialPackageRatingEngine:
                     "value": factor_value,
                     "risk_score": risk_score,
                     "weight": weight,
-                    "weighted_score": round(weighted_score, 3)
+                    "weighted_score": round(weighted_score, 3),
+                    "used_default": used_default
                 }
             
             # Determine category and fraud indication
@@ -1237,6 +1279,11 @@ class CommercialPackageRatingEngine:
                 "risk_reasons": risk_reasons,
                 "rating_summary": f"Commercial Package Rating: {total_score}/10 - {category} Risk"
             }
+            
+            # Log any defaults used for visibility
+            defaults_used = [f for f, data in factor_scores.items() if data.get("used_default", False)]
+            if defaults_used:
+                logger.info(f"Commercial Package claim used defaults for factors: {defaults_used}")
             
             logger.info(f"Commercial package claim scored: {total_score} ({category})")
             return result
