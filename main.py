@@ -681,5 +681,9 @@ if __name__ == '__main__':
     debug_mode = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
     port = int(os.environ.get('PORT', 5000))
     
+    # Force port 5000 when running on Replit webview
+    if os.environ.get('REPLIT_DEV_DOMAIN'):
+        port = 5000
+    
     logger.info(f"Starting Flask application on port {port}, debug={debug_mode}")
     app.run(host='0.0.0.0', port=port, debug=debug_mode)
