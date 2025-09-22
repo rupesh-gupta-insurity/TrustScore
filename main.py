@@ -36,11 +36,12 @@ app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
 # Initialize the app with the extension, flask-sqlalchemy >= 3.0.x
 db.init_app(app)
 
-# Initialize database when app starts
+# Initialize database and models when app starts
+ClaimModel = None
 try:
     with app.app_context():
-        # Make sure to import the models here or their tables won't be created
-        import models  # noqa: F401
+        from models import ClaimModel as BaseClaimModel
+        ClaimModel = BaseClaimModel.init_db(db)
         db.create_all()
         logger.info("Database initialized successfully")
 except Exception as e:
@@ -59,17 +60,54 @@ class ClaimsDataStore:
         self.next_claim_id = 1  # Start claim IDs from 1
     
     def add_claim(self, claim_data: Dict) -> str:
-        claim_id = f"CLM-2024-{self.next_claim_id:03d}"
-        claim_data['id'] = claim_id
-        claim_data['date'] = datetime.now().strftime('%Y-%m-%d')
-        claim_data['status'] = 'Under Review'
-        self.claims.append(claim_data)
-        self.next_claim_id += 1
-        logger.info(f"Added new claim: {claim_id}")
-        return claim_id
+        # Try to save to database first, fallback to in-memory if database fails
+        try:
+            global ClaimModel
+            if ClaimModel:
+                # Generate claim ID based on existing database records
+                existing_claims = ClaimModel.query.count()
+                claim_id = f"CLM-2024-{existing_claims + 1:03d}"
+                claim_data['id'] = claim_id
+                claim_data['date'] = datetime.now().strftime('%Y-%m-%d')
+                claim_data['status'] = 'Under Review'
+                
+                # Create database record
+                claim_model = ClaimModel.from_dict(claim_data)
+                db.session.add(claim_model)
+                db.session.commit()
+                
+                logger.info(f"Added new claim to database: {claim_id}")
+                return claim_id
+            else:
+                raise Exception("ClaimModel not initialized")
+                
+        except Exception as e:
+            logger.warning(f"Database save failed: {e}. Falling back to in-memory storage.")
+            # Fallback to in-memory storage
+            claim_id = f"CLM-2024-{self.next_claim_id:03d}"
+            claim_data['id'] = claim_id
+            claim_data['date'] = datetime.now().strftime('%Y-%m-%d')
+            claim_data['status'] = 'Under Review'
+            self.claims.append(claim_data)
+            self.next_claim_id += 1
+            logger.info(f"Added new claim to memory: {claim_id}")
+            return claim_id
     
     def get_all_claims(self) -> List[Dict]:
-        return self.claims
+        # Try to get from database first, fallback to in-memory if database fails
+        try:
+            global ClaimModel
+            if ClaimModel:
+                claims_from_db = ClaimModel.query.all()
+                claims_data = [claim.to_dict() for claim in claims_from_db]
+                logger.info(f"Retrieved {len(claims_data)} claims from database")
+                return claims_data
+            else:
+                raise Exception("ClaimModel not initialized")
+                
+        except Exception as e:
+            logger.warning(f"Database retrieval failed: {e}. Using in-memory storage.")
+            return self.claims
     
     def get_high_risk_claims(self, threshold: float = 0.7) -> List[Dict]:
         return [c for c in self.claims if c.get('fraud_probability', 0) >= threshold]
@@ -122,7 +160,7 @@ class ClaimsDataStore:
     
     def get_analytics_data(self) -> Dict:
         """Calculate comprehensive analytics from all claims"""
-        claims = self.claims
+        claims = self.get_all_claims()  # Use database-aware method
         
         if not claims:
             return {
