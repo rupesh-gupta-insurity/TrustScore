@@ -124,13 +124,15 @@ class ClaimsDataStore:
             return self.claims
     
     def get_high_risk_claims(self, threshold: float = 0.7) -> List[Dict]:
-        return [c for c in self.claims if c.get('fraud_probability', 0) >= threshold]
+        claims = self.get_all_claims()  # Get from database
+        return [c for c in claims if c.get('fraud_probability', 0) >= threshold]
     
     def get_metrics(self) -> Dict:
-        total_claims = len(self.claims)
-        fraud_detected = len([c for c in self.claims if c.get('is_fraud', False)])
-        total_amount = sum(c.get('amount', 0) for c in self.claims)
-        amount_saved = sum(c.get('amount', 0) for c in self.claims if c.get('is_fraud', False))
+        claims = self.get_all_claims()  # Get from database
+        total_claims = len(claims)
+        fraud_detected = len([c for c in claims if c.get('is_fraud', False)])
+        total_amount = sum(c.get('amount', 0) for c in claims)
+        amount_saved = sum(c.get('amount', 0) for c in claims if c.get('is_fraud', False))
         
         return {
             'total_claims': total_claims,
@@ -141,9 +143,10 @@ class ClaimsDataStore:
     
     def get_lob_claims(self, lob: str) -> List[Dict]:
         """Get claims filtered by Line of Business"""
+        claims = self.get_all_claims()  # Get from database
         if lob == 'all':
-            return self.claims
-        return [c for c in self.claims if c.get('lob') == lob]
+            return claims
+        return [c for c in claims if c.get('lob') == lob]
     
     def get_lob_metrics(self, lob: str) -> Dict:
         """Get metrics for specific Line of Business"""
