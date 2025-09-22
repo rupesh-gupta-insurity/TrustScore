@@ -10,7 +10,7 @@ dependencies = [
     "joblib>=1.5.2",
     "numpy>=2.3.3",
     "pandas>=2.3.2",
+    "psycopg2-binary>=2.9.10",
     "scikit-learn>=1.7.2",
     "sqlalchemy>=2.0.43",
-    "psycopg2-binary>=2.9.10",
 ]

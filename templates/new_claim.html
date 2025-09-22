@@ -5,9 +5,12 @@
 
 {% block content %}
 <div class="form-container">
-    <div class="form-card">
-        <h2>Submit New Insurance Claim</h2>
+    <div class="two-column-form-card">
         <form id="new-claim-form" class="claim-form">
+            <div class="form-columns">
+                <!-- Left Column: Basic Claim Info -->
+                <div class="left-column">
+                    <h2>Submit New Insurance Claim</h2>
             <!-- Line of Business Selection -->
             <div class="form-group">
                 <label for="line-of-business">Line of Business</label>
@@ -37,120 +40,163 @@
                 <textarea id="description" name="description" rows="4"></textarea>
             </div>
             
-            <!-- Generic Claim Type (for non-inland marine) -->
-            <div id="generic-fields" class="lob-specific-fields" style="display: none;">
-                <div class="form-group">
-                    <label for="claim-type">Claim Type</label>
-                    <select id="claim-type" name="type">
-                        <option value="">Select claim type</option>
-                        <option value="Vehicle Collision">Vehicle Collision</option>
-                        <option value="Property Damage">Property Damage</option>
-                        <option value="Theft">Theft</option>
-                        <option value="Medical">Medical</option>
-                        <option value="Accidental Death">Accidental Death</option>
-                    </select>
+                
+                    <button type="submit" class="submit-btn">Submit Claim & Get Risk Assessment</button>
+                </div>
+                
+                <!-- Right Column: Risk Factors -->
+                <div class="right-column">
+                    <div id="risk-factors-section" class="risk-factors-container" style="display: none;">
+                        <h3><i class="fas fa-exclamation-triangle"></i> Risk Factors</h3>
+                        
+                        <!-- Generic Claim Type (for non-inland marine) -->
+                        <div id="generic-fields" class="lob-specific-fields" style="display: none;">
+                            <div class="form-group">
+                                <label for="claim-type">Claim Type</label>
+                                <select id="claim-type" name="type">
+                                    <option value="">Select claim type</option>
+                                    <option value="Vehicle Collision">Vehicle Collision</option>
+                                    <option value="Property Damage">Property Damage</option>
+                                    <option value="Theft">Theft</option>
+                                    <option value="Medical">Medical</option>
+                                    <option value="Accidental Death">Accidental Death</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Inland Marine Specific Fields -->
+                        <div id="inland-marine-fields" class="lob-specific-fields" style="display: none;">
+                            <div class="form-group">
+                                <label for="type-of-goods">Type of Goods</label>
+                                <select id="type-of-goods" name="type_of_goods">
+                                    <option value="">Select type of goods</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Machinery">Machinery</option>
+                                    <option value="Art & Antiques">Art & Antiques</option>
+                                    <option value="Raw Materials">Raw Materials</option>
+                                    <option value="Pharmaceuticals">Pharmaceuticals</option>
+                                    <option value="Consumer Goods">Consumer Goods</option>
+                                    <option value="Construction Materials">Construction Materials</option>
+                                    <option value="Textiles">Textiles</option>
+                                    <option value="Food Products">Food Products</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="transportation-method">Transportation Method</label>
+                                <select id="transportation-method" name="transportation_method">
+                                    <option value="">Select transportation method</option>
+                                    <option value="Truck">Truck</option>
+                                    <option value="Rail">Rail</option>
+                                    <option value="Ship">Ship</option>
+                                    <option value="Air">Air</option>
+                                    <option value="Pipeline">Pipeline</option>
+                                    <option value="Intermodal">Intermodal</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="distance-covered">Distance Covered (miles)</label>
+                                <input type="number" id="distance-covered" name="distance_covered" min="0" placeholder="Enter distance">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="frequency-of-transit">Frequency of Transit</label>
+                                <select id="frequency-of-transit" name="frequency_of_transit">
+                                    <option value="">Select frequency</option>
+                                    <option value="Daily">Daily</option>
+                                    <option value="Weekly">Weekly</option>
+                                    <option value="Monthly">Monthly</option>
+                                    <option value="Quarterly">Quarterly</option>
+                                    <option value="Annual">Annual</option>
+                                    <option value="One-time">One-time</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="packaging-quality">Packaging Quality</label>
+                                <select id="packaging-quality" name="packaging_quality">
+                                    <option value="">Select packaging quality</option>
+                                    <option value="Excellent">Excellent</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Fair">Fair</option>
+                                    <option value="Poor">Poor</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="claims-history">Previous Claims Count</label>
+                                <input type="number" id="claims-history" name="claims_history" min="0" value="0" placeholder="Enter number of previous claims">
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            
-            <!-- Inland Marine Specific Fields -->
-            <div id="inland-marine-fields" class="lob-specific-fields" style="display: none;">
-                <div class="section-title">Inland Marine Risk Factors</div>
-                
-                <div class="form-group">
-                    <label for="type-of-goods">Type of Goods</label>
-                    <select id="type-of-goods" name="type_of_goods">
-                        <option value="">Select type of goods</option>
-                        <option value="Electronics">Electronics</option>
-                        <option value="Machinery">Machinery</option>
-                        <option value="Art & Antiques">Art & Antiques</option>
-                        <option value="Raw Materials">Raw Materials</option>
-                        <option value="Pharmaceuticals">Pharmaceuticals</option>
-                        <option value="Consumer Goods">Consumer Goods</option>
-                        <option value="Construction Materials">Construction Materials</option>
-                        <option value="Textiles">Textiles</option>
-                        <option value="Food Products">Food Products</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="transportation-method">Transportation Method</label>
-                    <select id="transportation-method" name="transportation_method">
-                        <option value="">Select transportation method</option>
-                        <option value="Truck">Truck</option>
-                        <option value="Rail">Rail</option>
-                        <option value="Ship">Ship</option>
-                        <option value="Air">Air</option>
-                        <option value="Pipeline">Pipeline</option>
-                        <option value="Intermodal">Intermodal</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="distance-covered">Distance Covered (miles)</label>
-                    <input type="number" id="distance-covered" name="distance_covered" min="0" placeholder="Enter distance">
-                </div>
-                
-                <div class="form-group">
-                    <label for="frequency-of-transit">Frequency of Transit</label>
-                    <select id="frequency-of-transit" name="frequency_of_transit">
-                        <option value="">Select frequency</option>
-                        <option value="Daily">Daily</option>
-                        <option value="Weekly">Weekly</option>
-                        <option value="Monthly">Monthly</option>
-                        <option value="Quarterly">Quarterly</option>
-                        <option value="Annual">Annual</option>
-                        <option value="One-time">One-time</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="packaging-quality">Packaging Quality</label>
-                    <select id="packaging-quality" name="packaging_quality">
-                        <option value="">Select packaging quality</option>
-                        <option value="Excellent">Excellent</option>
-                        <option value="Good">Good</option>
-                        <option value="Fair">Fair</option>
-                        <option value="Poor">Poor</option>
-                    </select>
-                </div>
-                
-                <div class="form-group">
-                    <label for="claims-history">Previous Claims Count</label>
-                    <input type="number" id="claims-history" name="claims_history" min="0" value="0" placeholder="Enter number of previous claims">
-                </div>
-            </div>
-            
-            <button type="submit" class="submit-btn">Submit Claim & Get Risk Assessment</button>
         </form>
         
-        <div id="success-notification" class="success-notification" style="display: none;">
-            <div class="success-icon">
-                <i class="fas fa-check-circle"></i>
-            </div>
-            <div class="success-message">
-                <h3>Claim Successfully Submitted!</h3>
-                <p id="success-details">Your claim has been processed and assigned ID: <span id="claim-id-display"></span></p>
-            </div>
-        </div>
-        
-        <div id="risk-result" class="risk-result" style="display: none;">
-            <h3>Risk Assessment Result</h3>
-            <div class="risk-score-display">
-                <span class="risk-label">Risk Score:</span>
-                <span id="risk-score-value" class="risk-value"></span>
-            </div>
-            <div id="risk-recommendation" class="risk-recommendation"></div>
+        <!-- Dashboard-Style Risk Assessment Results -->
+        <div id="risk-result" class="risk-result-dashboard" style="display: none;">
+            <h3 class="dashboard-title">🎯 Risk Assessment Results</h3>
             
-            <div class="action-buttons">
-                <button id="view-claim-btn" class="action-button primary">
-                    <i class="fas fa-eye"></i> View in Claims Management
-                </button>
-                <button id="new-claim-btn" class="action-button secondary">
-                    <i class="fas fa-plus"></i> Submit Another Claim
-                </button>
-                <button id="dashboard-btn" class="action-button secondary">
-                    <i class="fas fa-chart-pie"></i> Go to Dashboard
-                </button>
+            <div class="dashboard-cards">
+                <!-- Main Score Card with Semicircular Gauge -->
+                <div class="score-card">
+                    <div class="card-header">
+                        <h4>Overall Risk Score</h4>
+                    </div>
+                    <div class="progress-container">
+                        <div class="score-display">
+                            <div id="risk-score-value" class="main-score">0.0</div>
+                            <div id="risk-category" class="score-category">Calculating...</div>
+                        </div>
+                        <div class="progress-wrapper">
+                            <div class="progress-segments">
+                                <div class="segment low-segment">
+                                    <span class="segment-label">Low Risk</span>
+                                    <span class="segment-range">0-4</span>
+                                </div>
+                                <div class="segment medium-segment">
+                                    <span class="segment-label">Medium Risk</span>
+                                    <span class="segment-range">4-7</span>
+                                </div>
+                                <div class="segment high-segment">
+                                    <span class="segment-label">High Risk</span>
+                                    <span class="segment-range">7-10</span>
+                                </div>
+                            </div>
+                            <div class="progress-track">
+                                <div class="progress-bg">
+                                    <div class="zone low-zone"></div>
+                                    <div class="zone medium-zone"></div>
+                                    <div class="zone high-zone"></div>
+                                </div>
+                                <div id="progress-fill" class="progress-fill"></div>
+                                <div id="progress-indicator" class="progress-indicator"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Risk Factors Card -->
+                <div class="factors-card">
+                    <div class="card-header">
+                        <h4>Risk Factor Breakdown</h4>
+                    </div>
+                    <div id="factors-content" class="factors-content">
+                        <!-- Factor mini-gauges will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Action Recommendations Card -->
+                <div class="recommendations-card">
+                    <div class="card-header">
+                        <h4>📋 Recommended Actions</h4>
+                    </div>
+                    <div id="risk-recommendation" class="recommendations-content">
+                        <!-- Recommendations will be populated here -->
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -160,16 +206,22 @@
 // Handle LOB selection changes
 document.getElementById('line-of-business').addEventListener('change', function() {
     const lob = this.value;
+    const riskFactorsSection = document.getElementById('risk-factors-section');
     const inlandMarineFields = document.getElementById('inland-marine-fields');
     const genericFields = document.getElementById('generic-fields');
     
     if (lob === 'inland_marine') {
+        riskFactorsSection.style.display = 'block';
+        riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
         inlandMarineFields.style.display = 'block';
         genericFields.style.display = 'none';
     } else if (lob) {
+        riskFactorsSection.style.display = 'block';
+        riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
         inlandMarineFields.style.display = 'none';
         genericFields.style.display = 'block';
     } else {
+        riskFactorsSection.style.display = 'none';
         inlandMarineFields.style.display = 'none';
         genericFields.style.display = 'none';
     }
@@ -228,100 +280,31 @@ document.getElementById('new-claim-form').addEventListener('submit', async funct
     }
 });
 
+// Dashboard Risk Assessment Display Functions
 function displayRiskResult(result, lob) {
     const resultDiv = document.getElementById('risk-result');
-    const scoreElement = document.getElementById('risk-score-value');
-    const recommendationElement = document.getElementById('risk-recommendation');
-    let recommendation = ''; // Declare recommendation variable at function scope
     
-    if (lob === 'inland_marine') {
-        // Display inland marine specific results
-        scoreElement.textContent = `${result.rating_score}/10 - ${result.premium_category} Risk`;
-        scoreElement.className = 'risk-value ' + (result.is_fraud ? 'high' : result.premium_category === 'Low' ? 'low' : 'medium');
-        
-        recommendation = `<strong>${result.rating_summary}</strong><br><br>`;
-        recommendation += `<strong>PREMIUM CATEGORY:</strong> ${result.premium_category} (${result.confidence} confidence)<br><br>`;
-        
-        // Factor breakdown
-        if (result.factor_breakdown) {
-            recommendation += `<strong>RISK FACTOR ANALYSIS:</strong><br>`;
-            Object.entries(result.factor_breakdown).forEach(([factor, data]) => {
-                const factorName = factor.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                recommendation += `• ${factorName}: ${data.value} (Score: ${data.risk_score}, Weight: ${(data.weight * 100)}%)<br>`;
-            });
-            recommendation += '<br>';
-        }
-        
-        recommendation += `<strong>KEY RISK INDICATORS:</strong><br>`;
-        result.reasons.forEach(reason => {
-            recommendation += `• ${reason}<br>`;
-        });
-        
-        if (result.is_fraud) {
-            recommendation += `<br><strong>ACTION:</strong> High-risk claim requires detailed investigation and additional documentation.`;
-        } else if (result.premium_category === 'Medium') {
-            recommendation += `<br><strong>ACTION:</strong> Standard processing with routine verification recommended.`;
-        } else {
-            recommendation += `<br><strong>ACTION:</strong> Low-risk claim can proceed through expedited processing.`;
-        }
-        
-    } else {
-        // Display generic results
-        scoreElement.textContent = result.risk_score + '% - ' + result.category;
-        scoreElement.className = 'risk-value ' + (result.is_fraud ? 'high' : 'low');
-        
-        recommendation = `CATEGORY: ${result.category} (${result.confidence} confidence)<br><br>`;
-        recommendation += `REASONS:<br>`;
-        result.reasons.forEach(reason => {
-            recommendation += `• ${reason}<br>`;
-        });
-        
-        if (result.is_fraud) {
-            recommendation += `<br>ACTION: This claim requires immediate investigation before approval.`;
-        } else {
-            recommendation += `<br>ACTION: This claim can proceed through normal processing.`;
-        }
-    }
-    
-    recommendationElement.innerHTML = recommendation;
+    // Show the dashboard with animation
     resultDiv.style.display = 'block';
+    
+    // Update main score and animate gauge
+    updateMainScore(result, lob);
+    
+    
+    // Update risk factors breakdown
+    updateFactorsBreakdown(result, lob);
+    
+    // Update recommendations
+    updateRecommendations(result, lob);
     
     // Scroll to results
     resultDiv.scrollIntoView({ behavior: 'smooth' });
 }
 
 function showSuccessMessage(claimId) {
-    const successDiv = document.getElementById('success-notification');
-    const claimIdDisplay = document.getElementById('claim-id-display');
-    
-    claimIdDisplay.textContent = claimId;
-    successDiv.style.display = 'flex';
-    
-    // Add navigation button handlers
-    document.getElementById('view-claim-btn').addEventListener('click', function() {
-        window.location.href = '/claims-management';
-    });
-    
-    document.getElementById('new-claim-btn').addEventListener('click', function() {
-        // Reset form and hide results
-        document.getElementById('new-claim-form').reset();
-        document.getElementById('risk-result').style.display = 'none';
-        document.getElementById('success-notification').style.display = 'none';
-        document.getElementById('inland-marine-fields').style.display = 'none';
-        document.getElementById('generic-fields').style.display = 'none';
-        
-        // Scroll to top of form
-        document.querySelector('.form-container').scrollIntoView({ behavior: 'smooth' });
-    });
-    
-    document.getElementById('dashboard-btn').addEventListener('click', function() {
-        window.location.href = '/';
-    });
-    
-    // Auto-scroll to success notification
-    setTimeout(() => {
-        successDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 100);
+    // Success is now shown within the dashboard-style results
+    // No separate notification needed - the results panel shows everything
+    console.log(`Claim ${claimId} processed successfully`);
 }
 </script>
 
@@ -547,4 +530,246 @@ function showSuccessMessage(claimId) {
     font-size: 0.875rem;
 }
 </style>
+
+<script>
+function updateMainScore(result, lob) {
+    const scoreValueEl = document.getElementById('risk-score-value');
+    const categoryEl = document.getElementById('risk-category');
+    const progressFill = document.getElementById('progress-fill');
+    const progressIndicator = document.getElementById('progress-indicator');
+    
+    let score, category;
+    
+    if (lob === 'inland_marine') {
+        score = parseFloat(result.rating_score);
+        category = `${result.premium_category} Risk`;
+    } else {
+        score = parseFloat(result.risk_score) / 10; // Convert percentage to 0-10 scale
+        category = result.category;
+    }
+    
+    // Animate score counter
+    animateCounter(scoreValueEl, score, 1);
+    
+    // Update category
+    setTimeout(() => {
+        categoryEl.textContent = category;
+    }, 1000);
+    
+    // Animate progress bar fill
+    const fillPercentage = (score / 10) * 100; // Convert to percentage
+    setTimeout(() => {
+        progressFill.style.width = `${fillPercentage}%`;
+        progressIndicator.style.left = `${fillPercentage}%`;
+        
+        // Update progress fill color based on risk level
+        if (score < 4) {
+            progressFill.style.backgroundColor = '#10b981'; // Green for low risk
+        } else if (score < 7) {
+            progressFill.style.backgroundColor = '#f59e0b'; // Yellow for medium risk  
+        } else {
+            progressFill.style.backgroundColor = '#ef4444'; // Red for high risk
+        }
+    }, 500);
+}
+
+
+function updateFactorsBreakdown(result, lob) {
+    const factorsContent = document.getElementById('factors-content');
+    factorsContent.innerHTML = '';
+    
+    if (lob === 'inland_marine' && result.factor_breakdown) {
+        Object.entries(result.factor_breakdown).forEach(([factor, data], index) => {
+            const factorName = factor.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+            
+            const factorItem = document.createElement('div');
+            factorItem.className = 'factor-item';
+            factorItem.style.animationDelay = `${index * 0.1}s`;
+            
+            const factorNameEl = document.createElement('div');
+            factorNameEl.className = 'factor-name';
+            factorNameEl.textContent = `${factorName}: ${data.value}`;
+            
+            const factorScore = document.createElement('div');
+            factorScore.className = `factor-score ${data.risk_score >= 7 ? 'high' : data.risk_score >= 4 ? 'medium' : 'low'}`;
+            factorScore.textContent = `${data.risk_score}/10`;
+            
+            factorItem.appendChild(factorNameEl);
+            factorItem.appendChild(factorScore);
+            factorsContent.appendChild(factorItem);
+            
+            // Update border color based on risk level
+            if (data.risk_score >= 7) {
+                factorItem.style.borderLeftColor = '#ef4444';
+            } else if (data.risk_score >= 4) {
+                factorItem.style.borderLeftColor = '#f59e0b';
+            } else {
+                factorItem.style.borderLeftColor = '#10b981';
+            }
+        });
+    } else {
+        // For generic claims, show simplified factors
+        const factors = [
+            { name: 'Amount Risk', score: result.is_fraud ? 8 : 3 },
+            { name: 'Pattern Analysis', score: result.is_fraud ? 7 : 4 },
+            { name: 'Historical Data', score: result.is_fraud ? 6 : 2 }
+        ];
+        
+        factors.forEach((factor, index) => {
+            const factorItem = document.createElement('div');
+            factorItem.className = 'factor-item';
+            factorItem.style.animationDelay = `${index * 0.1}s`;
+            
+            const factorNameEl = document.createElement('div');
+            factorNameEl.className = 'factor-name';
+            factorNameEl.textContent = factor.name;
+            
+            const factorScore = document.createElement('div');
+            factorScore.className = `factor-score ${factor.score >= 7 ? 'high' : factor.score >= 4 ? 'medium' : 'low'}`;
+            factorScore.textContent = `${factor.score}/10`;
+            
+            factorItem.appendChild(factorNameEl);
+            factorItem.appendChild(factorScore);
+            factorsContent.appendChild(factorItem);
+            
+            // Update border color
+            if (factor.score >= 7) {
+                factorItem.style.borderLeftColor = '#ef4444';
+            } else if (factor.score >= 4) {
+                factorItem.style.borderLeftColor = '#f59e0b';
+            } else {
+                factorItem.style.borderLeftColor = '#10b981';
+            }
+        });
+    }
+}
+
+function updateRecommendations(result, lob) {
+    const recommendationElement = document.getElementById('risk-recommendation');
+    recommendationElement.innerHTML = '';
+    
+    // Summary section
+    const summaryDiv = document.createElement('div');
+    summaryDiv.style.marginBottom = '1rem';
+    
+    if (lob === 'inland_marine') {
+        const summaryText = document.createElement('strong');
+        summaryText.textContent = result.rating_summary || 'Risk assessment completed';
+        summaryText.style.fontSize = '1.1rem';
+        summaryText.style.color = '#1e293b';
+        summaryDiv.appendChild(summaryText);
+    }
+    
+    recommendationElement.appendChild(summaryDiv);
+    
+    // Action chips section
+    const actionsDiv = document.createElement('div');
+    actionsDiv.style.marginTop = '1rem';
+    
+    let actionText = '';
+    let actionClass = 'action-chip';
+    
+    if (result.is_fraud || (lob === 'inland_marine' && result.premium_category === 'High')) {
+        actionText = 'Requires Investigation';
+        actionClass += ' action-urgent';
+        
+        // Add additional urgent action chips
+        const additionalActions = ['Additional Documentation', 'Manual Review', 'Verify Details'];
+        additionalActions.forEach(action => {
+            const chip = document.createElement('span');
+            chip.className = 'action-chip action-urgent';
+            chip.textContent = action;
+            actionsDiv.appendChild(chip);
+        });
+        
+    } else if (lob === 'inland_marine' && result.premium_category === 'Medium') {
+        actionText = 'Standard Processing';
+        actionClass += ' action-standard';
+        
+        const standardActions = ['Routine Verification', 'Standard Review'];
+        standardActions.forEach(action => {
+            const chip = document.createElement('span');
+            chip.className = 'action-chip action-standard';
+            chip.textContent = action;
+            actionsDiv.appendChild(chip);
+        });
+        
+    } else {
+        actionText = 'Expedited Processing';
+        actionClass += ' action-chip';
+        
+        const quickActions = ['Fast Track Approval', 'Minimal Review'];
+        quickActions.forEach(action => {
+            const chip = document.createElement('span');
+            chip.className = 'action-chip';
+            chip.textContent = action;
+            actionsDiv.appendChild(chip);
+        });
+    }
+    
+    // Main action chip
+    const mainActionChip = document.createElement('span');
+    mainActionChip.className = actionClass;
+    mainActionChip.textContent = actionText;
+    mainActionChip.style.fontSize = '1rem';
+    mainActionChip.style.fontWeight = '600';
+    actionsDiv.insertBefore(mainActionChip, actionsDiv.firstChild);
+    
+    recommendationElement.appendChild(actionsDiv);
+    
+    // Key indicators list
+    if (result.reasons && result.reasons.length > 0) {
+        const indicatorsDiv = document.createElement('div');
+        indicatorsDiv.style.marginTop = '1.5rem';
+        
+        const indicatorsTitle = document.createElement('h5');
+        indicatorsTitle.textContent = 'Key Risk Indicators:';
+        indicatorsTitle.style.marginBottom = '0.5rem';
+        indicatorsTitle.style.color = '#374151';
+        indicatorsDiv.appendChild(indicatorsTitle);
+        
+        const indicatorsList = document.createElement('ul');
+        indicatorsList.style.paddingLeft = '1rem';
+        indicatorsList.style.color = '#6b7280';
+        indicatorsList.style.fontSize = '0.9rem';
+        
+        result.reasons.forEach(reason => {
+            const li = document.createElement('li');
+            li.textContent = reason;
+            li.style.marginBottom = '0.25rem';
+            indicatorsList.appendChild(li);
+        });
+        
+        indicatorsDiv.appendChild(indicatorsList);
+        recommendationElement.appendChild(indicatorsDiv);
+    }
+}
+
+function animateCounter(element, targetValue, decimals = 0, suffix = '') {
+    const startValue = 0;
+    const duration = 1500;
+    const startTime = performance.now();
+    
+    function updateCounter(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Use easing function for smooth animation
+        const easedProgress = 1 - Math.pow(1 - progress, 3);
+        const currentValue = startValue + (targetValue - startValue) * easedProgress;
+        
+        element.textContent = currentValue.toFixed(decimals) + suffix;
+        
+        if (progress < 1) {
+            requestAnimationFrame(updateCounter);
+        } else {
+            element.textContent = targetValue.toFixed(decimals) + suffix;
+        }
+    }
+    
+    requestAnimationFrame(updateCounter);
+}
+</script>
+
+<!-- All styles moved to static/css/style.css for better organization -->
 {% endblock %}
