@@ -155,26 +155,53 @@
                                                     <span class="metric-value">{{ claim.confidence or 'N/A' }}</span>
                                                 </div>
                                             </div>
-                                            {% if claim.premium_category %}
-                                            <div class="status-metric">
-                                                <div class="metric-icon premium-bg">
-                                                    <i class="fas fa-star"></i>
+                                            {% if claim.rating_score is not none %}
+                                            <div class="status-metric rating-score-visual">
+                                                <div class="visual-score-gauge">
+                                                    <svg width="100" height="100" viewBox="0 0 100 100" class="rating-gauge-svg">
+                                                        <defs>
+                                                            <linearGradient id="ratingGradient{{ loop.index }}">
+                                                                {% if claim.rating_score >= 6.7 %}
+                                                                <stop offset="0%" stop-color="#dc2626"/>
+                                                                <stop offset="100%" stop-color="#f87171"/>
+                                                                {% elif claim.rating_score >= 3.4 %}
+                                                                <stop offset="0%" stop-color="#d97706"/>
+                                                                <stop offset="100%" stop-color="#fbbf24"/>
+                                                                {% else %}
+                                                                <stop offset="0%" stop-color="#16a34a"/>
+                                                                <stop offset="100%" stop-color="#4ade80"/>
+                                                                {% endif %}
+                                                            </linearGradient>
+                                                        </defs>
+                                                        <!-- Background circle -->
+                                                        <circle cx="50" cy="50" r="35" stroke="#e5e7eb" stroke-width="8" fill="none"></circle>
+                                                        <!-- Progress circle -->
+                                                        <circle cx="50" cy="50" r="35" 
+                                                                stroke="url(#ratingGradient{{ loop.index }})" 
+                                                                stroke-width="8" 
+                                                                fill="none" 
+                                                                stroke-linecap="round" 
+                                                                class="rating-gauge-progress"
+                                                                stroke-dasharray="219.8" 
+                                                                stroke-dashoffset="{{ 219.8 - (claim.rating_score / 10 * 219.8) }}"
+                                                                transform="rotate(-90 50 50)">
+                                                        </circle>
+                                                        <!-- Score text -->
+                                                        <text x="50" y="45" text-anchor="middle" class="rating-score-number">{{ "%.2f"|format(claim.rating_score) }}</text>
+                                                        <text x="50" y="58" text-anchor="middle" class="rating-score-label">/10</text>
+                                                    </svg>
+                                                    <div class="score-details">
+                                                        <span class="score-title">TOTAL WEIGHTED SCORE</span>
+                                                    </div>
                                                 </div>
-                                                <div class="metric-info">
-                                                    <span class="metric-label">Premium Category</span>
-                                                    <span class="metric-value">{{ claim.premium_category }}</span>
+                                                {% if claim.premium_category %}
+                                                <div class="risk-classification">
+                                                    <span class="classification-label">RISK CLASSIFICATION</span>
+                                                    <span class="classification-value {{ claim.premium_category.lower() }}-risk">
+                                                        {{ claim.premium_category }} Risk
+                                                    </span>
                                                 </div>
-                                            </div>
-                                            {% endif %}
-                                            {% if claim.rating_score %}
-                                            <div class="status-metric">
-                                                <div class="metric-icon rating-bg">
-                                                    <i class="fas fa-calculator"></i>
-                                                </div>
-                                                <div class="metric-info">
-                                                    <span class="metric-label">Rating Score</span>
-                                                    <span class="metric-value">{{ claim.rating_score }}/10</span>
-                                                </div>
+                                                {% endif %}
                                             </div>
                                             {% endif %}
                                         </div>
@@ -336,6 +363,15 @@ function toggleDetails(claimId) {
                 setTimeout(() => {
                     gauge.style.strokeDashoffset = originalOffset;
                 }, 200);
+            });
+            
+            // Animate rating gauge progress
+            detailsRow.querySelectorAll('.rating-gauge-progress').forEach(gauge => {
+                const originalOffset = gauge.getAttribute('stroke-dashoffset');
+                gauge.style.strokeDashoffset = '219.8';
+                setTimeout(() => {
+                    gauge.style.strokeDashoffset = originalOffset;
+                }, 300);
             });
             
             // Smooth scroll to details
@@ -1459,6 +1495,112 @@ document.addEventListener('DOMContentLoaded', function() {
 /* Additional transition for gauge SVG circles */
 .gauge-progress {
     transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Visual Score Gauge Styling */
+.rating-score-visual {
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-radius: 1rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    min-width: 200px;
+}
+
+.visual-score-gauge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.rating-gauge-svg {
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.rating-gauge-progress {
+    transition: stroke-dashoffset 2s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: ratingGaugeLoad 2s ease-out;
+}
+
+@keyframes ratingGaugeLoad {
+    0% {
+        stroke-dashoffset: 219.8;
+    }
+}
+
+.rating-score-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    fill: #1f2937;
+}
+
+.rating-score-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    fill: #6b7280;
+}
+
+.score-details {
+    text-align: center;
+}
+
+.score-title {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+.risk-classification {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.classification-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+.classification-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.classification-value.low-risk {
+    background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+    color: #166534;
+    border: 1px solid #22c55e;
+}
+
+.classification-value.medium-risk {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #92400e;
+    border: 1px solid #f59e0b;
+}
+
+.classification-value.high-risk {
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    color: #991b1b;
+    border: 1px solid #ef4444;
 }
 
 /* Responsive Design */
