@@ -402,88 +402,6 @@
                                 <input type="number" id="claims-history" name="claims_history" min="0" value="0" placeholder="Enter number of previous claims">
                             </div>
                         </div>
-
-                        <!-- Auto Insurance Specific Fields -->
-                        <div id="auto-fields" class="lob-specific-fields" style="display: none;">
-                            <div class="form-group">
-                                <label for="driver-age">Driver Age</label>
-                                <input type="number" id="driver-age" name="driver_age" min="16" max="99" placeholder="Enter driver age">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="driving-violations">Driving Violations</label>
-                                <select id="driving-violations" name="driving_violations">
-                                    <option value="">Select driving record</option>
-                                    <option value="None">None (Clean Record)</option>
-                                    <option value="Speeding (Minor)">Speeding (Minor)</option>
-                                    <option value="Speeding (Major)">Speeding (Major)</option>
-                                    <option value="Illegal Passing">Illegal Passing</option>
-                                    <option value="At-Fault Accident (Minor)">At-Fault Accident (Minor)</option>
-                                    <option value="At-Fault Accident (Major)">At-Fault Accident (Major)</option>
-                                    <option value="Reckless Driving">Reckless Driving</option>
-                                    <option value="Hit-and-Run (Property)">Hit-and-Run (Property)</option>
-                                    <option value="Driving with Suspended License">Driving with Suspended License</option>
-                                    <option value="DUI">DUI</option>
-                                    <option value="Hit-and-Run (Injury)">Hit-and-Run (Injury)</option>
-                                    <option value="Racing">Racing</option>
-                                    <option value="Eluding Arrest">Eluding Arrest</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="vehicle-age">Vehicle Age (years)</label>
-                                <input type="number" id="vehicle-age" name="vehicle_age" min="0" max="50" placeholder="Enter vehicle age">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="vehicle-type">Vehicle Type</label>
-                                <select id="vehicle-type" name="vehicle_type">
-                                    <option value="">Select vehicle type</option>
-                                    <option value="Sedan">Sedan</option>
-                                    <option value="SUV">SUV</option>
-                                    <option value="Pickup Truck">Pickup Truck</option>
-                                    <option value="Minivan">Minivan</option>
-                                    <option value="Hatchback">Hatchback</option>
-                                    <option value="Coupe">Coupe</option>
-                                    <option value="Convertible">Convertible</option>
-                                    <option value="Sports Car">Sports Car</option>
-                                    <option value="Luxury Vehicle">Luxury Vehicle</option>
-                                    <option value="Electric Vehicle">Electric Vehicle</option>
-                                    <option value="Hybrid">Hybrid</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="annual-mileage">Annual Mileage</label>
-                                <input type="number" id="annual-mileage" name="annual_mileage" min="0" max="100000" placeholder="Enter annual mileage">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="auto-location-risk">Location Risk</label>
-                                <select id="auto-location-risk" name="location_risk">
-                                    <option value="">Select location risk</option>
-                                    <option value="Rural">Rural</option>
-                                    <option value="Suburban">Suburban</option>
-                                    <option value="Urban">Urban</option>
-                                    <option value="High Crime Area">High Crime Area</option>
-                                    <option value="Metropolitan">Metropolitan</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="auto-claims-history">Previous Claims Count</label>
-                                <input type="number" id="auto-claims-history" name="claims_history" min="0" value="0" placeholder="Enter number of previous claims">
-                            </div>
-
-                            <div class="form-group">
-                                <label for="defensive-driving-course">Defensive Driving Course</label>
-                                <select id="defensive-driving-course" name="defensive_driving_course">
-                                    <option value="">Select course status</option>
-                                    <option value="Yes">Yes (Completed)</option>
-                                    <option value="No">No (Not Completed)</option>
-                                </select>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -567,7 +485,6 @@ document.getElementById('line-of-business').addEventListener('change', function(
     const commercialPackageFields = document.getElementById('commercial-package-fields');
     const generalLiabilityFields = document.getElementById('general-liability-fields');
     const commercialPropertyFields = document.getElementById('commercial-property-fields');
-    const autoFields = document.getElementById('auto-fields');
     const genericFields = document.getElementById('generic-fields');
 
     // Hide all fields first
@@ -575,7 +492,6 @@ document.getElementById('line-of-business').addEventListener('change', function(
     commercialPackageFields.style.display = 'none';
     generalLiabilityFields.style.display = 'none';
     commercialPropertyFields.style.display = 'none';
-    autoFields.style.display = 'none';
     genericFields.style.display = 'none';
 
     if (lob === 'inland_marine') {
@@ -594,10 +510,6 @@ document.getElementById('line-of-business').addEventListener('change', function(
         riskFactorsSection.style.display = 'block';
         riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
         commercialPropertyFields.style.display = 'block';
-    } else if (lob === 'auto') {
-        riskFactorsSection.style.display = 'block';
-        riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
-        autoFields.style.display = 'block';
     } else if (lob) {
         riskFactorsSection.style.display = 'block';
         riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
@@ -655,15 +567,6 @@ document.getElementById('new-claim-form').addEventListener('submit', async funct
         formData.location_risk = document.getElementById('cp-location-risk').value;
         formData.business_type = document.getElementById('cp-business-type').value;
         formData.claims_history = parseInt(document.getElementById('cprop-claims-history').value) || 0;
-    } else if (lob === 'auto') {
-        formData.driver_age = parseInt(document.getElementById('driver-age').value) || 0;
-        formData.driving_violations = document.getElementById('driving-violations').value;
-        formData.vehicle_age = parseInt(document.getElementById('vehicle-age').value) || 0;
-        formData.vehicle_type = document.getElementById('vehicle-type').value;
-        formData.annual_mileage = parseInt(document.getElementById('annual-mileage').value) || 0;
-        formData.location_risk = document.getElementById('auto-location-risk').value;
-        formData.claims_history = parseInt(document.getElementById('auto-claims-history').value) || 0;
-        formData.defensive_driving_course = document.getElementById('defensive-driving-course').value;
     } else {
         formData.type = document.getElementById('claim-type').value;
     }
