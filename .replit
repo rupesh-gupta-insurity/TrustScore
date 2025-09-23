@@ -23,18 +23,6 @@ integrations = ["python_database:1.0.0"]
 localPort = 5000
 externalPort = 80
 
-[[ports]]
-localPort = 35927
-externalPort = 3000
-
-[[ports]]
-localPort = 38083
-externalPort = 3001
-
-[[ports]]
-localPort = 44487
-externalPort = 3002
-
 [workflows]
 runButton = "Project"
 
