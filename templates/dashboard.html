@@ -72,13 +72,26 @@
                     <div class="claim-id">{{ claim.id }} - {{ claim.claimant }}</div>
                     {% if claim.get('lob') == 'inland_marine' %}
                         <div class="claim-details">{{ claim.get('type_of_goods', 'Inland Marine') }} • ${{ "{:,}".format(claim.amount) }}</div>
-                        <div class="claim-lob">Inland Marine • {{ claim.get('premium_category', 'Unknown') }} Risk</div>
+                        <div class="claim-lob">Inland Marine • {{ claim.get('premium_category', 'Medium') }} Risk</div>
+                    {% elif claim.get('lob') == 'auto' %}
+                        <div class="claim-details">{{ claim.get('vehicle_type', 'Auto') }} • ${{ "{:,}".format(claim.amount) }}</div>
+                        <div class="claim-lob">Auto Insurance • {{ claim.get('premium_category', 'Medium') }} Risk</div>
+                    {% elif claim.get('lob') == 'general_liability' %}
+                        <div class="claim-details">{{ claim.get('business_type', 'General Liability') }} • ${{ "{:,}".format(claim.amount) }}</div>
+                        <div class="claim-lob">General Liability • {{ claim.get('premium_category', 'Medium') }} Risk</div>
+                    {% elif claim.get('lob') == 'commercial_property' %}
+                        <div class="claim-details">{{ claim.get('business_type', 'Commercial Property') }} • ${{ "{:,}".format(claim.amount) }}</div>
+                        <div class="claim-lob">Commercial Property • {{ claim.get('premium_category', 'Medium') }} Risk</div>
+                    {% elif claim.get('lob') == 'commercial_package' %}
+                        <div class="claim-details">{{ claim.get('business_type', 'Commercial Package') }} • ${{ "{:,}".format(claim.amount) }}</div>
+                        <div class="claim-lob">Commercial Package • {{ claim.get('premium_category', 'Medium') }} Risk</div>
                     {% else %}
                         <div class="claim-details">{{ claim.get('type', 'General') }} • ${{ "{:,}".format(claim.amount) }}</div>
+                        <div class="claim-lob">General • {{ claim.get('premium_category', 'Medium') }} Risk</div>
                     {% endif %}
                 </div>
                 <div class="risk-score">
-                    {% if claim.get('lob') == 'inland_marine' %}
+                    {% if claim.get('lob') in ['inland_marine', 'auto', 'general_liability', 'commercial_property', 'commercial_package'] and claim.get('rating_score') is not none %}
                         <span class="risk-label">Rating Score:</span>
                         <span class="risk-value {{ 'high' if claim.get('rating_score', 0) >= 7 else 'medium' if claim.get('rating_score', 0) >= 4 else 'low' }}">{{ "{:.1f}".format(claim.get('rating_score', 0)) }}/10</span>
                     {% else %}

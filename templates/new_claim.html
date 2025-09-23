@@ -731,15 +731,15 @@ function updateMainScore(result, lob) {
 
     let score, category;
 
-    if (lob === 'inland_marine' || lob === 'commercial_package' || lob === 'general_liability' || lob === 'commercial_property') {
+    if (lob === 'inland_marine' || lob === 'commercial_package' || lob === 'general_liability' || lob === 'commercial_property' || lob === 'auto') {
         // LOB-specific rating engines return rating_score and premium_category
         score = parseFloat(result.rating_score) || 0;
-        category = `${result.premium_category || 'Unknown'} Risk`;
+        category = `${result.premium_category || 'Medium'} Risk`;
     } else {
         // Generic fraud detection returns risk_score as percentage
         const riskScore = parseFloat(result.risk_score) || 0;
         score = riskScore > 1 ? riskScore / 10 : riskScore; // Handle both percentage and 0-1 scale
-        category = result.category || 'Unknown';
+        category = result.category || 'LEGITIMATE';
     }
 
     // Ensure score is valid number between 0-10
