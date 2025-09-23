@@ -129,7 +129,7 @@
                         <i class="fas fa-bullseye metric-icon"></i>
                         <div class="metric-content">
                             <div class="metric-value">{{ analytics.summary_metrics.fraud_detection_rate }}%</div>
-                            <div class="metric-label">Fraud Detection Rate</div>
+                            <div class="metric-label">High & Medium Risk Rate</div>
                         </div>
                     </div>
                     <div class="metric-item">
@@ -154,32 +154,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-    
-    <div class="analytics-summary">
-        <h2>Analytics Summary</h2>
-        <div class="summary-grid">
-            <div class="summary-item">
-                <div class="summary-label">Average Risk Score</div>
-                <div class="summary-value">{{ "%.1f"|format(analytics.summary_metrics.average_risk_score) }}%</div>
-            </div>
-            <div class="summary-item">
-                <div class="summary-label">Fraud Detection Rate</div>
-                <div class="summary-value">{{ analytics.summary_metrics.fraud_detection_rate }}%</div>
-            </div>
-            <div class="summary-item">
-                <div class="summary-label">High-Risk Rate</div>
-                <div class="summary-value">{{ analytics.summary_metrics.high_risk_rate }}%</div>
-            </div>
-            <div class="summary-item">
-                <div class="summary-label">Medium Risk Rate</div>
-                <div class="summary-value">{{ analytics.summary_metrics.medium_risk_rate }}%</div>
-            </div>
-            <div class="summary-item">
-                <div class="summary-label">Processing Time</div>
-                <div class="summary-value">{{ analytics.summary_metrics.processing_time }}s</div>
             </div>
         </div>
     </div>

@@ -334,6 +334,8 @@ class ClaimsDataStore:
         fraud_detection_rate = (fraud_count / total_claims * 100) if total_claims > 0 else 0
         high_risk_rate = (high_risk_count / total_claims * 100) if total_claims > 0 else 0
         medium_risk_rate = (medium_risk_count / total_claims * 100) if total_claims > 0 else 0
+        # Combined high and medium risk rate for fraud detection display
+        high_medium_risk_rate = ((high_risk_count + medium_risk_count) / total_claims * 100) if total_claims > 0 else 0
         
         # Calculate average processing time from actual claim timestamps (if available)
         # For now, we'll estimate based on claim complexity - more complex claims take longer
@@ -391,7 +393,7 @@ class ClaimsDataStore:
         return {
             'summary_metrics': {
                 'average_risk_score': round(average_risk_score, 1),
-                'fraud_detection_rate': round(fraud_detection_rate, 1),
+                'fraud_detection_rate': round(high_medium_risk_rate, 1),  # Now shows high + medium risk rate
                 'high_risk_rate': round(high_risk_rate, 1),
                 'medium_risk_rate': round(medium_risk_rate, 1),
                 'processing_time': round(avg_processing_time, 2)
