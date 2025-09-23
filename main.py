@@ -1206,10 +1206,19 @@ class InlandMarineRatingEngine:
             # Generate risk explanation
             risk_reasons = self._generate_risk_reasons(claim_data, factor_scores)
             
+            # Determine fraud category based on risk score and fraud probability
+            if is_high_risk or fraud_probability >= 0.70:
+                fraud_category = "FRAUDULENT"
+            elif fraud_probability >= 0.40:
+                fraud_category = "SUSPICIOUS"
+            else:
+                fraud_category = "LEGITIMATE"
+            
             result = {
                 "lob": "inland_marine",
                 "total_score": total_score,
                 "premium_category": category,
+                "category": fraud_category,  # Add fraud category
                 "factor_breakdown": factor_scores,
                 "is_high_risk": is_high_risk,
                 "fraud_probability": fraud_probability,
@@ -2028,10 +2037,19 @@ class GeneralLiabilityRatingEngine:
             # Generate risk explanation
             risk_reasons = self._generate_risk_reasons(claim_data, factor_scores)
             
+            # Determine fraud category based on risk score and fraud probability
+            if is_high_risk or fraud_probability >= 0.70:
+                fraud_category = "FRAUDULENT"
+            elif fraud_probability >= 0.40:
+                fraud_category = "SUSPICIOUS"
+            else:
+                fraud_category = "LEGITIMATE"
+            
             result = {
                 "lob": "general_liability",
                 "total_score": total_score,
                 "premium_category": category,
+                "category": fraud_category,  # Add fraud category
                 "factor_breakdown": factor_scores,
                 "is_high_risk": is_high_risk,
                 "fraud_probability": fraud_probability,
@@ -2176,10 +2194,19 @@ class CommercialPropertyRatingEngine:
             # Generate risk explanation
             risk_reasons = self._generate_risk_reasons(claim_data, factor_scores)
             
+            # Determine fraud category based on risk score and fraud probability
+            if is_high_risk or fraud_probability >= 0.70:
+                fraud_category = "FRAUDULENT"
+            elif fraud_probability >= 0.40:
+                fraud_category = "SUSPICIOUS"
+            else:
+                fraud_category = "LEGITIMATE"
+            
             result = {
                 "lob": "commercial_property",
                 "total_score": total_score,
                 "premium_category": category,
+                "category": fraud_category,  # Add fraud category
                 "factor_breakdown": factor_scores,
                 "is_high_risk": is_high_risk,
                 "fraud_probability": fraud_probability,
@@ -2318,10 +2345,19 @@ class CommercialPackageRatingEngine:
             # Generate risk explanation
             risk_reasons = self._generate_risk_reasons(claim_data, factor_scores)
             
+            # Determine fraud category based on risk score and fraud probability
+            if is_high_risk or fraud_probability >= 0.70:
+                fraud_category = "FRAUDULENT"
+            elif fraud_probability >= 0.40:
+                fraud_category = "SUSPICIOUS"
+            else:
+                fraud_category = "LEGITIMATE"
+            
             result = {
                 "lob": "commercial_package",
                 "total_score": total_score,
                 "premium_category": category,
+                "category": fraud_category,  # Add fraud category
                 "factor_breakdown": factor_scores,
                 "is_high_risk": is_high_risk,
                 "fraud_probability": fraud_probability,
@@ -2476,7 +2512,7 @@ class AutoRatingEngine:
                 'confidence': 0.85,  # Standard confidence for rule-based system
                 'risk_reasons': risk_reasons,
                 'rating_summary': rating_summary,
-                'category': 'FRAUDULENT' if is_high_risk else 'LEGITIMATE'
+                'category': 'FRAUDULENT' if is_high_risk or fraud_probability >= 0.70 else 'SUSPICIOUS' if fraud_probability >= 0.40 else 'LEGITIMATE'
             }
             
         except Exception as e:
