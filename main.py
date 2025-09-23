@@ -892,6 +892,130 @@ COMMERCIAL_PACKAGE_CONFIG = {
     }
 }
 
+# Auto Insurance Rating Configuration
+AUTO_CONFIG = {
+    "driver_age": {
+        "weight": 0.091,
+        "score_ranges": [
+            (16, 19, 9),      # Very high risk - teen drivers
+            (20, 24, 8),      # High risk - young drivers
+            (25, 35, 4),      # Lower risk - experienced drivers
+            (36, 55, 3),      # Lowest risk - mature drivers
+            (56, 65, 4),      # Slight increase - aging
+            (66, 75, 6),      # Higher risk - senior drivers
+            (76, 999, 8)      # High risk - elderly drivers
+        ]
+    },
+    "driving_experience": {
+        "weight": 0.091,
+        "score_ranges": [
+            (0, 1, 9),        # New driver - very high risk
+            (2, 3, 7),        # Limited experience - high risk
+            (4, 7, 5),        # Moderate experience
+            (8, 15, 4),       # Good experience
+            (16, 25, 3),      # Excellent experience
+            (26, 999, 4)      # Very experienced (slight increase for very old experience)
+        ]
+    },
+    "vehicle_age": {
+        "weight": 0.091,
+        "score_ranges": [
+            (0, 2, 7),        # New cars - higher theft/comprehensive risk
+            (3, 5, 5),        # Recent models - moderate risk
+            (6, 10, 4),       # Established models - lower risk
+            (11, 15, 6),      # Older cars - higher maintenance risk
+            (16, 999, 8)      # Very old cars - highest risk
+        ]
+    },
+    "vehicle_type": {
+        "weight": 0.091,
+        "options": {
+            "Sedan": 4,
+            "SUV": 5,
+            "Pickup Truck": 6,
+            "Minivan": 3,
+            "Hatchback": 4,
+            "Coupe": 6,
+            "Convertible": 7,
+            "Sports Car": 9,
+            "Luxury Vehicle": 8,
+            "Electric Vehicle": 3,
+            "Hybrid": 3
+        }
+    },
+    "usage_type": {
+        "weight": 0.091,
+        "options": {
+            "Personal": 4,
+            "Commuting": 6,
+            "Commercial": 8,
+            "Rideshare": 7,
+            "Delivery": 8,
+            "Recreational": 3
+        }
+    },
+    "location_risk": {
+        "weight": 0.091,
+        "options": {
+            "Very Low": 2,
+            "Low": 4,
+            "Moderate": 6,
+            "High": 8,
+            "Very High": 10
+        }
+    },
+    "accident_history": {
+        "weight": 0.136,
+        "score_ranges": [
+            (0, 0, 2),        # No accidents
+            (1, 1, 6),        # One accident
+            (2, 2, 8),        # Two accidents
+            (3, 3, 9),        # Three accidents
+            (4, 999, 10)      # Multiple accidents
+        ]
+    },
+    "claim_history": {
+        "weight": 0.091,
+        "score_ranges": [
+            (0, 0, 2),        # No claims
+            (1, 1, 5),        # One claim
+            (2, 2, 7),        # Two claims
+            (3, 3, 8),        # Three claims
+            (4, 999, 10)      # Multiple claims
+        ]
+    },
+    "coverage_type": {
+        "weight": 0.045,
+        "options": {
+            "Liability Only": 3,
+            "Comprehensive": 5,
+            "Full Coverage": 4,
+            "Collision": 4
+        }
+    },
+    "mileage": {
+        "weight": 0.091,
+        "score_ranges": [
+            (0, 5000, 3),      # Very low mileage
+            (5001, 8000, 4),   # Low mileage
+            (8001, 12000, 5),  # Average mileage
+            (12001, 15000, 6), # Above average
+            (15001, 20000, 7), # High mileage
+            (20001, 999999, 9) # Very high mileage
+        ]
+    },
+    "driver_behavior": {
+        "weight": 0.091,
+        "options": {
+            "Excellent": 2,
+            "Good": 4,
+            "Average": 6,
+            "Poor": 8,
+            "Dangerous": 10
+        }
+    }
+}
+
 class InlandMarineRatingEngine:
     def __init__(self):
         self.config = INLAND_MARINE_CONFIG
@@ -1468,12 +1592,196 @@ class CommercialPackageRatingEngine:
             
         return reasons
 
+class AutoRatingEngine:
+    def __init__(self):
+        self.config = AUTO_CONFIG
+        self.categories = PREMIUM_CATEGORIES
+        logger.info("Auto Rating Engine initialized")
+    
+    def _get_range_score(self, value, score_ranges):
+        """Get risk score based on value ranges"""
+        try:
+            numeric_value = float(value) if value else 0
+            for min_val, max_val, score in score_ranges:
+                if min_val <= numeric_value <= max_val:
+                    return score
+            return 5  # Default score if no range matches
+        except (ValueError, TypeError):
+            return 5
+    
+    def _get_premium_category(self, total_score):
+        """Determine premium category based on total score"""
+        for category, (min_score, max_score) in self.categories.items():
+            if min_score <= total_score <= max_score:
+                return category
+        return "Medium"  # Default category
+    
+    def calculate_risk_score(self, claim_data: Dict) -> Dict:
+        """Calculate comprehensive auto insurance risk score"""
+        try:
+            total_score = 0
+            factor_scores = {}
+            
+            # Process each risk factor
+            for factor, config in self.config.items():
+                factor_value = claim_data.get(factor)
+                weight = config["weight"]
+                used_default = False
+                
+                if "options" in config:
+                    # Categorical factors
+                    if factor_value in config["options"]:
+                        risk_score = config["options"][factor_value]
+                    else:
+                        risk_score = 5  # Default
+                        used_default = True
+                        logger.warning(f"Auto: Unknown {factor} value '{factor_value}', using default score 5. Valid options: {list(config['options'].keys())}")
+                elif "score_ranges" in config:
+                    # Range-based factors
+                    risk_score = self._get_range_score(factor_value, config["score_ranges"])
+                else:
+                    risk_score = 5  # Default
+                    used_default = True
+                
+                weighted_score = weight * risk_score
+                total_score += weighted_score
+                
+                factor_scores[factor] = {
+                    "value": factor_value,
+                    "risk_score": risk_score,
+                    "weight": weight,
+                    "weighted_score": weighted_score,
+                    "used_default": used_default
+                }
+            
+            # Determine premium category
+            premium_category = self._get_premium_category(total_score)
+            
+            # Calculate fraud probability based on risk factors
+            fraud_probability = min(0.95, max(0.05, (total_score - 2) / 8))  # Normalize to 0.05-0.95 range
+            
+            # Determine if high risk
+            is_high_risk = total_score >= 7.0 or fraud_probability >= 0.7
+            
+            # Generate risk explanations
+            risk_reasons = self._generate_risk_explanations(factor_scores)
+            
+            # Create rating summary
+            rating_summary = f"Auto insurance risk score: {total_score:.2f}/10 ({premium_category} Risk). " + \
+                           f"Primary risk factors: {', '.join(risk_reasons[:3])}"
+            
+            return {
+                'total_score': round(total_score, 2),
+                'premium_category': premium_category,
+                'factor_breakdown': factor_scores,
+                'is_high_risk': is_high_risk,
+                'fraud_probability': round(fraud_probability, 3),
+                'confidence': 0.85,  # Standard confidence for rule-based system
+                'risk_reasons': risk_reasons,
+                'rating_summary': rating_summary,
+                'category': 'FRAUDULENT' if is_high_risk else 'LEGITIMATE'
+            }
+            
+        except Exception as e:
+            logger.error(f"Error calculating auto risk score: {str(e)}")
+            return {
+                'total_score': 5.0,
+                'premium_category': 'Medium',
+                'factor_breakdown': {},
+                'is_high_risk': False,
+                'fraud_probability': 0.5,
+                'confidence': 0.1,
+                'risk_reasons': ['Error in risk calculation'],
+                'rating_summary': 'Unable to calculate accurate risk score due to data issues',
+                'category': 'UNKNOWN'
+            }
+    
+    def _generate_risk_explanations(self, factor_scores: Dict) -> List[str]:
+        """Generate human-readable explanations for risk factors"""
+        reasons = []
+        
+        for factor, scores in factor_scores.items():
+            risk_score = scores["risk_score"]
+            value = scores["value"]
+            
+            if factor == "driver_age":
+                if risk_score >= 8:
+                    reasons.append(f"High-risk age group: {value} years old")
+                elif risk_score <= 4:
+                    reasons.append(f"Low-risk mature driver: {value} years old")
+                    
+            elif factor == "driving_experience":
+                if risk_score >= 8:
+                    reasons.append(f"Limited driving experience: {value} years")
+                elif risk_score <= 4:
+                    reasons.append(f"Experienced driver: {value} years")
+                    
+            elif factor == "vehicle_age":
+                if risk_score >= 7:
+                    reasons.append(f"High-risk vehicle age: {value} years old")
+                elif risk_score <= 4:
+                    reasons.append(f"Optimal vehicle age: {value} years old")
+                    
+            elif factor == "vehicle_type":
+                if risk_score >= 8:
+                    reasons.append(f"High-risk vehicle type: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Low-risk vehicle type: {value}")
+                    
+            elif factor == "usage_type":
+                if risk_score >= 7:
+                    reasons.append(f"High-risk usage: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Low-risk usage: {value}")
+                    
+            elif factor == "location_risk":
+                if risk_score >= 8:
+                    reasons.append(f"High-risk location: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Low-risk location: {value}")
+                    
+            elif factor == "accident_history":
+                if risk_score >= 8:
+                    reasons.append(f"Poor accident history: {value} accidents")
+                elif risk_score <= 3:
+                    reasons.append(f"Clean accident record: {value} accidents")
+                    
+            elif factor == "claim_history":
+                if risk_score >= 8:
+                    reasons.append(f"Poor claims history: {value} previous claims")
+                elif risk_score <= 3:
+                    reasons.append(f"Excellent claims history: {value} claims")
+                    
+            elif factor == "coverage_type":
+                if risk_score >= 6:
+                    reasons.append(f"Higher risk coverage: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Lower risk coverage: {value}")
+                    
+            elif factor == "mileage":
+                if risk_score >= 7:
+                    reasons.append(f"High annual mileage: {value} miles")
+                elif risk_score <= 4:
+                    reasons.append(f"Low annual mileage: {value} miles")
+                    
+            elif factor == "driver_behavior":
+                if risk_score >= 8:
+                    reasons.append(f"Poor driver behavior: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Good driver behavior: {value}")
+        
+        if not reasons:
+            reasons.append("Standard risk factors across all categories")
+            
+        return reasons
+
 # Initialize the models
 fraud_model = FraudDetectionModel()
 inland_marine_engine = InlandMarineRatingEngine()
 general_liability_engine = GeneralLiabilityRatingEngine()
 commercial_property_engine = CommercialPropertyRatingEngine()
 commercial_package_engine = CommercialPackageRatingEngine()
+auto_engine = AutoRatingEngine()
 
 @app.route('/')
 def dashboard():
@@ -1702,6 +2010,43 @@ def score_claim_lob(lob_type):
             return jsonify({
                 'claim_id': claim_id,
                 'lob': 'commercial_package',
+                'rating_score': rating_result['total_score'],
+                'premium_category': rating_result['premium_category'],
+                'factor_breakdown': rating_result['factor_breakdown'],
+                'ml_fraud_score': ml_result['risk_score'],
+                'is_fraud': bool(rating_result['is_high_risk']),
+                'fraud_probability': float(rating_result['fraud_probability']),
+                'confidence': rating_result['confidence'],
+                'reasons': rating_result['risk_reasons'],
+                'rating_summary': rating_result['rating_summary']
+            })
+            
+        elif lob_type == 'auto':
+            # Use auto specific rating engine
+            rating_result = auto_engine.calculate_risk_score(claim_data)
+            
+            # Also run general ML fraud detection for comparison
+            ml_result = fraud_model.predict_claim(claim_data)
+            
+            # Add LOB info and combine results
+            claim_data['lob'] = 'auto'
+            claim_data['type'] = data_store.get_claim_type_for_lob('auto')
+            claim_data['rating_score'] = rating_result['total_score']
+            claim_data['risk_score'] = int((rating_result['total_score'] / 10.0) * 100)
+            claim_data['premium_category'] = rating_result['premium_category']
+            claim_data['factor_breakdown'] = rating_result['factor_breakdown']
+            claim_data['is_fraud'] = rating_result['is_high_risk']
+            claim_data['fraud_probability'] = rating_result['fraud_probability']
+            claim_data['reasons'] = rating_result['risk_reasons']
+            claim_data['category'] = rating_result.get('category', 'LEGITIMATE')
+            claim_data['confidence'] = rating_result['confidence']
+            
+            # Add claim to data store
+            claim_id = data_store.add_claim(claim_data)
+            
+            return jsonify({
+                'claim_id': claim_id,
+                'lob': 'auto',
                 'rating_score': rating_result['total_score'],
                 'premium_category': rating_result['premium_category'],
                 'factor_breakdown': rating_result['factor_breakdown'],
