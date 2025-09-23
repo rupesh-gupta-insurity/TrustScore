@@ -2622,10 +2622,26 @@ def score_claim_lob(lob_type):
         
         claim_data = request.json
         
-        # Validate required fields
-        required_fields = ['claimant', 'amount']
+        # Validate required fields based on LOB type
+        if lob_type == 'inland_marine':
+            # All inland marine risk factors are mandatory for accurate assessment
+            required_fields = [
+                'claimant', 
+                'amount',
+                'type_of_goods',
+                'transportation_method',
+                'distance_covered',
+                'frequency_of_transit',
+                'packaging_quality',
+                'claims_history'
+            ]
+        else:
+            # Default required fields for other LOBs
+            required_fields = ['claimant', 'amount']
+        
+        # Check all required fields
         for field in required_fields:
-            if field not in claim_data or not claim_data[field]:
+            if field not in claim_data or claim_data[field] == '' or claim_data[field] is None:
                 return jsonify({'error': f'Missing required field: {field}'}), 400
         
         if lob_type == 'inland_marine':
