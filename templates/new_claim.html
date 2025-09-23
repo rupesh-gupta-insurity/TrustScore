@@ -41,7 +41,12 @@
             </div>
 
 
-                    <button type="submit" class="submit-btn">Submit Claim & Get Risk Assessment</button>
+                    <button type="submit" class="submit-btn" id="submit-btn">
+                        <span id="submit-text">Submit Claim & Get Risk Assessment</span>
+                        <span id="loading-indicator" style="display: none;">
+                            <i class="fas fa-spinner fa-spin"></i> Processing...
+                        </span>
+                    </button>
                 </div>
 
                 <!-- Right Column: Risk Factors -->
@@ -627,6 +632,9 @@ document.getElementById('line-of-business').addEventListener('change', function(
 // Handle form submission
 document.getElementById('new-claim-form').addEventListener('submit', async function(e) {
     e.preventDefault();
+    
+    // Show loading indicator
+    showLoadingIndicator();
 
     const lob = document.getElementById('line-of-business').value;
 
@@ -691,16 +699,42 @@ document.getElementById('new-claim-form').addEventListener('submit', async funct
         const result = await response.json();
 
         if (result.error) {
+            hideLoadingIndicator();
             alert('Error: ' + result.error);
             return;
         }
 
         displayRiskResult(result, lob);
+        hideLoadingIndicator();
     } catch (error) {
+        hideLoadingIndicator();
         console.error('Error:', error);
         alert('Error processing claim. Please try again.');
     }
 });
+
+// Loading indicator functions
+function showLoadingIndicator() {
+    const submitBtn = document.getElementById('submit-btn');
+    const submitText = document.getElementById('submit-text');
+    const loadingIndicator = document.getElementById('loading-indicator');
+    
+    submitBtn.disabled = true;
+    submitText.style.display = 'none';
+    loadingIndicator.style.display = 'inline';
+    submitBtn.style.opacity = '0.7';
+}
+
+function hideLoadingIndicator() {
+    const submitBtn = document.getElementById('submit-btn');
+    const submitText = document.getElementById('submit-text');
+    const loadingIndicator = document.getElementById('loading-indicator');
+    
+    submitBtn.disabled = false;
+    submitText.style.display = 'inline';
+    loadingIndicator.style.display = 'none';
+    submitBtn.style.opacity = '1';
+}
 
 // Dashboard Risk Assessment Display Functions
 function displayRiskResult(result, lob) {
