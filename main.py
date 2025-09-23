@@ -505,7 +505,13 @@ class FraudDetectionModel:
             
             # Categorize as fraud or legitimate
             is_fraud = fraud_probability >= self.fraud_threshold
-            category = "FRAUDULENT" if is_fraud else "LEGITIMATE"
+            # Improved category assignment with SUSPICIOUS category
+            if is_fraud or fraud_probability >= 0.70:
+                category = "FRAUDULENT"
+            elif fraud_probability >= 0.40:
+                category = "SUSPICIOUS"
+            else:
+                category = "LEGITIMATE"
             
             # Generate explanation
             reasons = self._generate_reasons(claim_data, fraud_probability)
@@ -516,7 +522,8 @@ class FraudDetectionModel:
                 'is_fraud': is_fraud,
                 'category': category,
                 'reasons': reasons,
-                'confidence': 'HIGH' if abs(fraud_probability - 0.5) > 0.3 else 'MEDIUM'
+                # Improved confidence calculation with LOW, MEDIUM, HIGH levels
+                'confidence': 'HIGH' if abs(fraud_probability - 0.5) > 0.35 else 'MEDIUM' if abs(fraud_probability - 0.5) > 0.15 else 'LOW'
             }
             
             logger.info(f"Scored claim: {risk_score}% risk, category: {category}")
@@ -2690,7 +2697,14 @@ def score_claim_lob(lob_type):
             claim_data['is_fraud'] = enhanced_result['is_high_risk']
             claim_data['fraud_probability'] = enhanced_result['fraud_probability']
             claim_data['reasons'] = enhanced_result['risk_reasons']
-            claim_data['category'] = 'FRAUDULENT' if enhanced_result['is_high_risk'] else 'LEGITIMATE'
+            # Improved category assignment based on ensemble fraud probability
+            ensemble_fraud_prob = enhanced_result.get('ensemble_fraud_probability', 0)
+            if enhanced_result['is_high_risk'] or ensemble_fraud_prob >= 0.70:
+                claim_data['category'] = 'FRAUDULENT'
+            elif ensemble_fraud_prob >= 0.40:
+                claim_data['category'] = 'SUSPICIOUS'
+            else:
+                claim_data['category'] = 'LEGITIMATE'
             claim_data['confidence'] = enhanced_result['confidence']
             
             # Add claim to data store
