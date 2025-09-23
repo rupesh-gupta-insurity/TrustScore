@@ -6,9 +6,18 @@
 {% block content %}
 <div class="claims-management">
     <div class="claims-header">
-        <h2>All Claims</h2>
+        <div class="header-left">
+            <h2>All Claims</h2>
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="claims-search" placeholder="Search claims by ID, claimant, type..." class="search-input">
+                <button id="clear-search" class="clear-search-btn" style="display: none;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
         <div class="claims-stats">
-            <span class="stat">Total: {{ claims|length }}</span>
+            <span class="stat">Total: <span id="total-count">{{ claims|length }}</span></span>
             <span class="stat high-risk">High Risk: {{ claims|selectattr('risk_score', 'ge', 70)|list|length }}</span>
             <span class="stat fraud">Fraud Flagged: {{ claims|selectattr('is_fraud', 'equalto', true)|list|length }}</span>
             <span class="stat avg-risk">Avg Risk: {{ "%.1f"|format((claims|map(attribute='risk_score')|sum / claims|length) if claims else 0) }}%</span>
@@ -401,7 +410,88 @@ function addFactorTooltips() {
 // Initialize interactive elements when page loads
 document.addEventListener('DOMContentLoaded', function() {
     addFactorTooltips();
+    initializeSearch();
 });
+
+// Search functionality
+function initializeSearch() {
+    const searchInput = document.getElementById('claims-search');
+    const clearButton = document.getElementById('clear-search');
+    const tableRows = document.querySelectorAll('.claim-table-row');
+    const totalCount = document.getElementById('total-count');
+    const originalTotal = tableRows.length;
+
+    function performSearch() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        tableRows.forEach(row => {
+            const claimId = row.querySelector('.claim-id-cell').textContent.toLowerCase();
+            const claimant = row.cells[1].textContent.toLowerCase();
+            const type = row.cells[2].textContent.toLowerCase();
+            const amount = row.cells[3].textContent.toLowerCase();
+            const date = row.cells[4].textContent.toLowerCase();
+            const status = row.cells[6].textContent.toLowerCase();
+
+            // Check if search term matches any of the searchable fields
+            const matches = claimId.includes(searchTerm) ||
+                          claimant.includes(searchTerm) ||
+                          type.includes(searchTerm) ||
+                          amount.includes(searchTerm) ||
+                          date.includes(searchTerm) ||
+                          status.includes(searchTerm);
+
+            if (matches) {
+                row.style.display = '';
+                // Also hide the details row if it exists
+                const detailsRow = document.getElementById('details-' + row.dataset.claimId);
+                if (detailsRow && detailsRow.style.display !== 'none') {
+                    detailsRow.style.display = '';
+                }
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+                // Also hide the details row if it exists
+                const detailsRow = document.getElementById('details-' + row.dataset.claimId);
+                if (detailsRow) {
+                    detailsRow.style.display = 'none';
+                }
+            }
+        });
+
+        // Update the total count
+        totalCount.textContent = visibleCount;
+
+        // Show/hide clear button
+        if (searchTerm) {
+            clearButton.style.display = 'block';
+        } else {
+            clearButton.style.display = 'none';
+        }
+    }
+
+    function clearSearch() {
+        searchInput.value = '';
+        tableRows.forEach(row => {
+            row.style.display = '';
+        });
+        totalCount.textContent = originalTotal;
+        clearButton.style.display = 'none';
+        searchInput.focus();
+    }
+
+    // Event listeners
+    searchInput.addEventListener('input', performSearch);
+    clearButton.addEventListener('click', clearSearch);
+
+    // Allow Enter key to trigger search
+    searchInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            performSearch();
+        }
+    });
+}
 </script>
 
 <style>
@@ -419,6 +509,59 @@ document.addEventListener('DOMContentLoaded', function() {
     margin-bottom: 1.5rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid #e2e8f0;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.search-input {
+    padding: 0.75rem 1rem 0.75rem 2.5rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    width: 300px;
+    background: white;
+    transition: all 0.2s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.search-icon {
+    position: absolute;
+    left: 0.75rem;
+    color: #9ca3af;
+    font-size: 0.875rem;
+    z-index: 1;
+}
+
+.clear-search-btn {
+    position: absolute;
+    right: 0.5rem;
+    background: none;
+    border: none;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+.clear-search-btn:hover {
+    background: #f3f4f6;
+    color: #374151;
 }
 
 .claims-header h2 {
