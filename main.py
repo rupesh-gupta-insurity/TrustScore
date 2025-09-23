@@ -324,13 +324,16 @@ class ClaimsDataStore:
         fraud_claims = [c for c in claims if c.get('is_fraud', False)]
         legitimate_claims = [c for c in claims if not c.get('is_fraud', False)]
         high_risk_claims = [c for c in claims if c.get('risk_score', 0) >= 70]
+        medium_risk_claims = [c for c in claims if 40 <= c.get('risk_score', 0) < 70]
         fraud_count = len(fraud_claims)
         legitimate_count = len(legitimate_claims)
         high_risk_count = len(high_risk_claims)
+        medium_risk_count = len(medium_risk_claims)
         
         # Calculate real data-driven metrics
         fraud_detection_rate = (fraud_count / total_claims * 100) if total_claims > 0 else 0
         high_risk_rate = (high_risk_count / total_claims * 100) if total_claims > 0 else 0
+        medium_risk_rate = (medium_risk_count / total_claims * 100) if total_claims > 0 else 0
         
         # Calculate average processing time from actual claim timestamps (if available)
         # For now, we'll estimate based on claim complexity - more complex claims take longer
@@ -390,6 +393,7 @@ class ClaimsDataStore:
                 'average_risk_score': round(average_risk_score, 1),
                 'fraud_detection_rate': round(fraud_detection_rate, 1),
                 'high_risk_rate': round(high_risk_rate, 1),
+                'medium_risk_rate': round(medium_risk_rate, 1),
                 'processing_time': round(avg_processing_time, 2)
             },
             'claim_type_distribution': type_counts,

@@ -140,6 +140,13 @@
                         </div>
                     </div>
                     <div class="metric-item">
+                        <i class="fas fa-balance-scale metric-icon"></i>
+                        <div class="metric-content">
+                            <div class="metric-value">{{ analytics.summary_metrics.medium_risk_rate }}%</div>
+                            <div class="metric-label">Medium Risk Rate</div>
+                        </div>
+                    </div>
+                    <div class="metric-item">
                         <i class="fas fa-clock metric-icon"></i>
                         <div class="metric-content">
                             <div class="metric-value">{{ analytics.summary_metrics.processing_time }}s</div>
@@ -165,6 +172,10 @@
             <div class="summary-item">
                 <div class="summary-label">High-Risk Rate</div>
                 <div class="summary-value">{{ analytics.summary_metrics.high_risk_rate }}%</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-label">Medium Risk Rate</div>
+                <div class="summary-value">{{ analytics.summary_metrics.medium_risk_rate }}%</div>
             </div>
             <div class="summary-item">
                 <div class="summary-label">Processing Time</div>
