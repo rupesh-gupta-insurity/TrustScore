@@ -1122,7 +1122,9 @@ class InlandMarineRatingEngine:
                 
                 if factor == 'claim_amount':
                     # Special handling for claim_amount with validation
-                    base_risk_score = self._get_range_score(factor_value, config["score_ranges"])
+                    # Get the actual amount from the 'amount' field, not 'claim_amount'
+                    actual_amount = claim_data.get('amount')
+                    base_risk_score = self._get_range_score(actual_amount, config["score_ranges"])
                     amount_validation = self._validate_amount_consistency(claim_data)
                     
                     # Apply risk modifier from validation
@@ -1130,7 +1132,7 @@ class InlandMarineRatingEngine:
                     risk_score = final_risk_score
                     
                     factor_scores[factor] = {
-                        "value": float(factor_value) if factor_value else 0,
+                        "value": float(actual_amount) if actual_amount else 0,
                         "base_risk_score": base_risk_score,
                         "validation_modifier": amount_validation['risk_modifier'],
                         "risk_score": risk_score,
