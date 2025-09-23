@@ -2634,7 +2634,11 @@ def analytics():
     """Analytics dashboard with real-time data from claims"""
     try:
         analytics_data = data_store.get_analytics_data()
-        return render_template('analytics.html', analytics=analytics_data)
+        response = make_response(render_template('analytics.html', analytics=analytics_data))
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
     except Exception as e:
         logger.error(f"Error loading analytics: {str(e)}")
         # Return safe defaults on error
