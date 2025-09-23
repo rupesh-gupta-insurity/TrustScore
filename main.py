@@ -36,6 +36,64 @@ app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
 # Initialize the app with the extension, flask-sqlalchemy >= 3.0.x
 db.init_app(app)
 
+def _normalize_existing_claims():
+    """
+    One-time startup normalization for existing database records.
+    Fixes JSON format issues in existing claims.
+    """
+    if not ClaimModel:
+        logger.info("ClaimModel not available, skipping normalization")
+        return
+    
+    try:
+        from models import _to_json_text
+        
+        # Process claims in batches to avoid memory issues
+        batch_size = 10
+        offset = 0
+        total_normalized = 0
+        
+        while True:
+            claims_batch = ClaimModel.query.offset(offset).limit(batch_size).all()
+            if not claims_batch:
+                break
+                
+            batch_count = 0
+            for claim in claims_batch:
+                try:
+                    # Normalize JSON fields using safe helpers
+                    original_reasons = claim.reasons
+                    original_factor_breakdown = claim.factor_breakdown
+                    
+                    claim.reasons = _to_json_text(original_reasons, [])
+                    claim.factor_breakdown = _to_json_text(original_factor_breakdown, {})
+                    
+                    batch_count += 1
+                    
+                except Exception as e:
+                    logger.warning(f"Failed to normalize claim {claim.id}: {e}")
+                    continue
+            
+            if batch_count > 0:
+                try:
+                    db.session.commit()
+                    total_normalized += batch_count
+                    logger.info(f"Normalized {batch_count} claims in batch (offset {offset})")
+                except Exception as e:
+                    logger.error(f"Failed to commit normalization batch: {e}")
+                    db.session.rollback()
+            
+            offset += batch_size
+        
+        if total_normalized > 0:
+            logger.info(f"Successfully normalized {total_normalized} existing database claims")
+        else:
+            logger.info("No claims required normalization")
+            
+    except Exception as e:
+        logger.error(f"Error during database normalization: {e}")
+        db.session.rollback()
+
 # Initialize database and models when app starts
 ClaimModel = None
 try:
@@ -44,8 +102,13 @@ try:
         ClaimModel = BaseClaimModel.init_db(db)
         db.create_all()
         logger.info("Database initialized successfully")
+        
+        # Perform one-time database normalization for existing records
+        _normalize_existing_claims()
+        
 except Exception as e:
     logger.warning(f"Database initialization failed: {e}. Using in-memory storage.")
+
 
 class Claim:
     """Simple class to convert claim dictionaries to objects for template attribute access"""
@@ -76,14 +139,70 @@ class ClaimsDataStore:
         """Get appropriate claim type based on Line of Business"""
         return self.lob_claim_type_mapping.get(lob, self.lob_claim_type_mapping['general'])
     
+    def save_memory_claims_to_database(self) -> int:
+        """
+        Migrate all in-memory claims to database storage.
+        Returns number of claims successfully saved.
+        """
+        if not self.claims:
+            logger.info("No in-memory claims to migrate")
+            return 0
+        
+        global ClaimModel
+        if not ClaimModel:
+            logger.warning("ClaimModel not available, cannot migrate in-memory claims")
+            return 0
+            
+        saved_count = 0
+        for claim_data in self.claims[:]:  # Create copy to avoid modification during iteration
+            try:
+                # Check if claim already exists in database (to avoid duplicates)
+                existing_claim = ClaimModel.query.filter_by(id=claim_data['id']).first()
+                if existing_claim:
+                    logger.info(f"Claim {claim_data['id']} already exists in database, skipping")
+                    continue
+                
+                # Create database record
+                claim_model = ClaimModel.from_dict(claim_data)
+                db.session.add(claim_model)
+                db.session.commit()
+                
+                logger.info(f"Migrated in-memory claim to database: {claim_data['id']}")
+                saved_count += 1
+                
+            except Exception as e:
+                logger.error(f"Failed to migrate claim {claim_data.get('id', 'Unknown')}: {e}")
+                db.session.rollback()
+                continue
+        
+        if saved_count > 0:
+            logger.info(f"Successfully migrated {saved_count} in-memory claims to database")
+            # Clear in-memory claims after successful migration
+            self.claims.clear()
+        
+        return saved_count
+    
     def add_claim(self, claim_data: Dict) -> str:
         # Try to save to database first, fallback to in-memory if database fails
         try:
             global ClaimModel
             if ClaimModel:
-                # Generate claim ID based on existing database records
-                existing_claims = ClaimModel.query.count()
-                claim_id = f"CLM-2024-{existing_claims + 1:03d}"
+                # Generate claim ID based on highest existing ID number to avoid collisions
+                try:
+                    # Get the highest ID number from existing claims
+                    highest_claim = ClaimModel.query.filter(ClaimModel.id.like('CLM-2024-%')).order_by(ClaimModel.id.desc()).first()
+                    if highest_claim:
+                        # Extract number from ID like "CLM-2024-015" -> 15
+                        highest_num = int(highest_claim.id.split('-')[-1])
+                        claim_id = f"CLM-2024-{highest_num + 1:03d}"
+                    else:
+                        # No existing claims, start with 001
+                        claim_id = "CLM-2024-001"
+                except Exception as e:
+                    # Fallback to count-based if ID parsing fails
+                    logger.warning(f"Failed to parse highest ID, using count fallback: {e}")
+                    existing_claims = ClaimModel.query.count()
+                    claim_id = f"CLM-2024-{existing_claims + 1:03d}"
                 claim_data['id'] = claim_id
                 claim_data['date'] = datetime.now().strftime('%Y-%m-%d')
                 claim_data['status'] = 'Under Review'
@@ -282,6 +401,16 @@ class ClaimsDataStore:
 
 # Initialize data store
 data_store = ClaimsDataStore()
+
+# Migrate any existing in-memory claims to database after initialization
+if ClaimModel:
+    try:
+        with app.app_context():
+            migrated_count = data_store.save_memory_claims_to_database()
+            if migrated_count > 0:
+                logger.info(f"Startup: Migrated {migrated_count} in-memory claims to database")
+    except Exception as e:
+        logger.warning(f"Failed to migrate in-memory claims at startup: {e}")
 
 # Legacy reference for backward compatibility
 claims_data = []  # Will be populated from data_store when needed
