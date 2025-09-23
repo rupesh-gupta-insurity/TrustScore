@@ -1,0 +1,121 @@
+{
+    "Violations": [
+        {
+            "Violation": "Speeding (Minor)",
+            "Points": 1,
+            "PremiumIncreasePercent": 40
+        },
+        {
+            "Violation": "Speeding (Major)",
+            "Points": 2,
+            "PremiumIncreasePercent": 55
+        },
+        {
+            "Violation": "DUI",
+            "Points": 12,
+            "PremiumIncreasePercent": 340
+        },
+        {
+            "Violation": "Reckless Driving",
+            "Points": 4,
+            "PremiumIncreasePercent": 90
+        },
+        {
+            "Violation": "Illegal Passing",
+            "Points": 2,
+            "PremiumIncreasePercent": 55
+        },
+        {
+            "Violation": "At-Fault Accident (Minor)",
+            "Points": 1,
+            "PremiumIncreasePercent": 40
+        },
+        {
+            "Violation": "At-Fault Accident (Major)",
+            "Points": 3,
+            "PremiumIncreasePercent": 70
+        },
+        {
+            "Violation": "Hit-and-Run (Property)",
+            "Points": 4,
+            "PremiumIncreasePercent": 90
+        },
+        {
+            "Violation": "Hit-and-Run (Injury)",
+            "Points": 12,
+            "PremiumIncreasePercent": 340
+        },
+        {
+            "Violation": "Driving with Suspended License",
+            "Points": 8,
+            "PremiumIncreasePercent": 200
+        },
+        {
+            "Violation": "Racing",
+            "Points": 10,
+            "PremiumIncreasePercent": 260
+        },
+        {
+            "Violation": "Eluding Arrest",
+            "Points": 10,
+            "PremiumIncreasePercent": 260
+        }
+    ],
+    "Discounts": [
+        {
+            "Factor": "Age (25\u201365)",
+            "Condition": "Driver age between 25 and 65",
+            "DiscountPercent": 5
+        },
+        {
+            "Factor": "Defensive Driving Course",
+            "Condition": "Completed certified course",
+            "DiscountPercent": 10
+        },
+        {
+            "Factor": "Good Student",
+            "Condition": "GPA \u2265 3.0 or top 20% class rank",
+            "DiscountPercent": 35
+        },
+        {
+            "Factor": "Accident-Free Record",
+            "Condition": "No accidents in past 3\u20135 years",
+            "DiscountPercent": 40
+        },
+        {
+            "Factor": "Low Mileage",
+            "Condition": "Annual mileage < 8,000 miles",
+            "DiscountPercent": 5
+        },
+        {
+            "Factor": "Safety Equipment",
+            "Condition": "Vehicle has anti-theft, airbags, etc.",
+            "DiscountPercent": 5
+        },
+        {
+            "Factor": "Multi-Car Policy",
+            "Condition": "Multiple cars insured under same policy",
+            "DiscountPercent": 30
+        },
+        {
+            "Factor": "Bundling (Home + Auto)",
+            "Condition": "Home and auto insurance bundled",
+            "DiscountPercent": 25
+        },
+        {
+            "Factor": "Auto Pay / Paperless Billing",
+            "Condition": "Enrolled in auto pay or paperless billing",
+            "DiscountPercent": 15
+        },
+        {
+            "Factor": "Paid-in-Full",
+            "Condition": "Full premium paid upfront",
+            "DiscountPercent": 10
+        },
+        {
+            "Factor": "Telematics Program",
+            "Condition": "Safe driving tracked via app/device",
+            "DiscountPercent": 30
+        }
+    ]
+}
