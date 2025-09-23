@@ -1661,37 +1661,65 @@ class InlandMarineAnomalyDetector:
             }
     
     def _explain_anomaly(self, claim_data: Dict) -> str:
-        """Explain why the claim is flagged as anomalous"""
+        """Explain why the claim is flagged as anomalous with detailed analysis"""
         explanations = []
         
         goods_type = claim_data.get('type_of_goods')
-        amount = float(claim_data.get('claim_amount', 0))
         packaging = claim_data.get('packaging_quality')
         frequency = claim_data.get('frequency_of_transit')
+        transportation = claim_data.get('transportation_method')
         distance = float(claim_data.get('distance_covered', 0))
         claims_history = float(claim_data.get('claims_history', 0))
-        
-        # Get the actual claim amount from claim_data to fix the $0 display issue
         actual_amount = float(claim_data.get('amount', 0))
         
-        # Check for specific anomaly patterns
-        if goods_type in ['Art & Antiques', 'Pharmaceuticals'] and actual_amount < 10000:
-            explanations.append(f"Unusually low amount (${actual_amount:,.0f}) for {goods_type}")
-        
-        if goods_type in ['Electronics', 'Art & Antiques', 'Pharmaceuticals'] and packaging == 'Poor':
-            explanations.append(f"Poor packaging quality unusual for {goods_type}")
-        
-        if frequency == 'Daily' and distance > 2000:
-            explanations.append(f"Daily frequency unusual for long distances ({distance:,.0f} miles)")
-        
-        if claims_history > 4:
-            explanations.append(f"Very high claims history ({claims_history} previous claims)")
-        
-        if actual_amount > 5000000:
+        # Amount-related anomalies (more comprehensive)
+        if goods_type == 'Art & Antiques' and actual_amount < 50000:
+            explanations.append(f"Claim amount ${actual_amount:,.0f} unusually low for {goods_type} (typical min: $50K)")
+        elif goods_type == 'Pharmaceuticals' and actual_amount < 25000:
+            explanations.append(f"Claim amount ${actual_amount:,.0f} unusually low for {goods_type} (typical min: $25K)")
+        elif goods_type == 'Electronics' and actual_amount < 10000:
+            explanations.append(f"Claim amount ${actual_amount:,.0f} unusually low for {goods_type} (typical min: $10K)")
+        elif goods_type == 'Machinery' and actual_amount < 50000:
+            explanations.append(f"Claim amount ${actual_amount:,.0f} unusually low for {goods_type} (typical min: $50K)")
+        elif actual_amount > 5000000:
             explanations.append(f"Extremely high claim amount (${actual_amount:,.0f})")
         
+        # Packaging quality anomalies
+        if goods_type in ['Art & Antiques', 'Pharmaceuticals', 'Electronics'] and packaging == 'Poor':
+            explanations.append(f"Poor packaging quality highly unusual for {goods_type}")
+        elif goods_type in ['Raw Materials', 'Construction Materials'] and packaging == 'Excellent':
+            explanations.append(f"Excellent packaging unusual for {goods_type} (typically Good or Fair)")
+        
+        # Transportation method anomalies  
+        if goods_type == 'Art & Antiques' and transportation == 'Truck' and actual_amount > 1000000:
+            explanations.append(f"High-value {goods_type} (${actual_amount:,.0f}) typically use specialized transport, not truck")
+        elif goods_type == 'Food Products' and transportation == 'Air' and distance < 500:
+            explanations.append(f"Air transport for {goods_type} unusual for short distances ({distance} miles)")
+        
+        # Distance and frequency anomalies
+        if frequency == 'Daily' and distance > 2000:
+            explanations.append(f"Daily shipping frequency unusual for long distances ({distance:,.0f} miles)")
+        elif frequency == 'Annual' and distance < 100:
+            explanations.append(f"Annual frequency unusual for short distances ({distance} miles)")
+        elif frequency == 'Weekly' and goods_type in ['Art & Antiques', 'Pharmaceuticals']:
+            explanations.append(f"Weekly frequency unusual for {goods_type} (typically less frequent)")
+        
+        # Claims history anomalies
+        if claims_history > 5:
+            explanations.append(f"Very high claims history ({int(claims_history)} previous claims)")
+        elif claims_history > 3 and goods_type in ['Art & Antiques', 'Electronics']:
+            explanations.append(f"High claims history ({int(claims_history)} claims) unusual for {goods_type}")
+        
+        # Multi-factor combination anomalies
+        if distance > 2500 and packaging == 'Poor':
+            explanations.append(f"Long distance ({distance:,.0f} miles) combined with poor packaging increases risk significantly")
+        
+        if actual_amount > 500000 and claims_history > 2:
+            explanations.append(f"High-value claim (${actual_amount:,.0f}) with multiple previous claims ({int(claims_history)})")
+        
+        # If no specific explanations found, provide generic but informative message
         if not explanations:
-            explanations.append("Unusual combination of risk factors detected")
+            explanations.append(f"Risk factor combination (${actual_amount:,.0f} {goods_type}, {packaging} packaging, {frequency} frequency, {distance:,.0f} miles) deviates from typical patterns")
         
         return "; ".join(explanations)
 
