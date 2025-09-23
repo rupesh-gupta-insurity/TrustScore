@@ -1,0 +1,36 @@
+{
+    "construction_type": {
+        "weight": 0.15,
+        "risk_score": 7
+    },
+    "occupancy_type": {
+        "weight": 0.1,
+        "risk_score": 6
+    },
+    "protection_level": {
+        "weight": 0.2,
+        "risk_score": 4
+    },
+    "exposure_level": {
+        "weight": 0.15,
+        "risk_score": 8
+    },
+    "property_value": {
+        "weight": 0.1,
+        "risk_score": 5
+    },
+    "location_risk": {
+        "weight": 0.1,
+        "risk_score": 9
+    },
+    "claims_history": {
+        "weight": 0.1,
+        "risk_score": 7
+    },
+    "business_type": {
+        "weight": 0.1,
+        "risk_score": 6
+    },
+    "total_score": 6.3500000000000005,
+    "premium_category": "Medium"
+}
