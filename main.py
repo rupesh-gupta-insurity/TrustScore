@@ -2624,10 +2624,18 @@ def claims_management():
         claims_data = data_store.get_all_claims()
         # Convert dictionaries to objects for template attribute access
         claims = [Claim(claim_dict) for claim_dict in claims_data]
-        return render_template('claims_management.html', claims=claims)
+        response = make_response(render_template('claims_management.html', claims=claims))
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
     except Exception as e:
         logger.error(f"Error loading claims management: {str(e)}")
-        return render_template('claims_management.html', claims=[])
+        response = make_response(render_template('claims_management.html', claims=[]))
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
 
 @app.route('/analytics')
 def analytics():
