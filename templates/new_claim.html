@@ -322,6 +322,105 @@
                             </div>
                         </div>
 
+                        <!-- Auto Insurance Specific Fields -->
+                        <div id="auto-fields" class="lob-specific-fields" style="display: none;">
+                            <div class="form-group">
+                                <label for="driver-age">Driver Age</label>
+                                <input type="number" id="driver-age" name="driver_age" min="16" max="100" placeholder="Enter driver age">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="driving-experience">Driving Experience (Years)</label>
+                                <input type="number" id="driving-experience" name="driving_experience" min="0" max="80" placeholder="Years of driving experience">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="auto-vehicle-age">Vehicle Age (Years)</label>
+                                <input type="number" id="auto-vehicle-age" name="vehicle_age" min="0" max="50" placeholder="Enter vehicle age">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="auto-vehicle-type">Vehicle Type</label>
+                                <select id="auto-vehicle-type" name="vehicle_type">
+                                    <option value="">Select vehicle type</option>
+                                    <option value="Sedan">Sedan</option>
+                                    <option value="SUV">SUV</option>
+                                    <option value="Pickup Truck">Pickup Truck</option>
+                                    <option value="Minivan">Minivan</option>
+                                    <option value="Hatchback">Hatchback</option>
+                                    <option value="Coupe">Coupe</option>
+                                    <option value="Convertible">Convertible</option>
+                                    <option value="Sports Car">Sports Car</option>
+                                    <option value="Luxury Vehicle">Luxury Vehicle</option>
+                                    <option value="Electric Vehicle">Electric Vehicle</option>
+                                    <option value="Hybrid">Hybrid</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="usage-type">Usage Type</label>
+                                <select id="usage-type" name="usage_type">
+                                    <option value="">Select usage type</option>
+                                    <option value="Personal">Personal</option>
+                                    <option value="Commuting">Commuting</option>
+                                    <option value="Commercial">Commercial</option>
+                                    <option value="Rideshare">Rideshare</option>
+                                    <option value="Delivery">Delivery</option>
+                                    <option value="Recreational">Recreational</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="auto-location-risk">Location Risk</label>
+                                <select id="auto-location-risk" name="location_risk">
+                                    <option value="">Select location risk</option>
+                                    <option value="Very Low">Very Low</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Moderate">Moderate</option>
+                                    <option value="High">High</option>
+                                    <option value="Very High">Very High</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="accident-history">Accident History</label>
+                                <input type="number" id="accident-history" name="accident_history" min="0" value="0" placeholder="Number of previous accidents">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="auto-claim-history">Claim History</label>
+                                <input type="number" id="auto-claim-history" name="claim_history" min="0" value="0" placeholder="Number of previous claims">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="coverage-type">Coverage Type</label>
+                                <select id="coverage-type" name="coverage_type">
+                                    <option value="">Select coverage type</option>
+                                    <option value="Liability Only">Liability Only</option>
+                                    <option value="Comprehensive">Comprehensive</option>
+                                    <option value="Full Coverage">Full Coverage</option>
+                                    <option value="Collision">Collision</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="auto-mileage">Annual Mileage</label>
+                                <input type="number" id="auto-mileage" name="mileage" min="0" max="100000" placeholder="Enter annual mileage">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="driver-behavior">Driver Behavior</label>
+                                <select id="driver-behavior" name="driver_behavior">
+                                    <option value="">Select driver behavior</option>
+                                    <option value="Excellent">Excellent</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Average">Average</option>
+                                    <option value="Poor">Poor</option>
+                                    <option value="Dangerous">Dangerous</option>
+                                </select>
+                            </div>
+                        </div>
+
                         <!-- Generic Claim Type (for non-specific LOBs) -->
                         <div id="generic-fields" class="lob-specific-fields" style="display: none;">
                             <div class="form-group">
@@ -485,6 +584,7 @@ document.getElementById('line-of-business').addEventListener('change', function(
     const commercialPackageFields = document.getElementById('commercial-package-fields');
     const generalLiabilityFields = document.getElementById('general-liability-fields');
     const commercialPropertyFields = document.getElementById('commercial-property-fields');
+    const autoFields = document.getElementById('auto-fields');
     const genericFields = document.getElementById('generic-fields');
 
     // Hide all fields first
@@ -492,6 +592,7 @@ document.getElementById('line-of-business').addEventListener('change', function(
     commercialPackageFields.style.display = 'none';
     generalLiabilityFields.style.display = 'none';
     commercialPropertyFields.style.display = 'none';
+    autoFields.style.display = 'none';
     genericFields.style.display = 'none';
 
     if (lob === 'inland_marine') {
@@ -510,6 +611,10 @@ document.getElementById('line-of-business').addEventListener('change', function(
         riskFactorsSection.style.display = 'block';
         riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
         commercialPropertyFields.style.display = 'block';
+    } else if (lob === 'auto') {
+        riskFactorsSection.style.display = 'block';
+        riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';
+        autoFields.style.display = 'block';
     } else if (lob) {
         riskFactorsSection.style.display = 'block';
         riskFactorsSection.style.animation = 'fadeInRight 0.3s ease-in-out';

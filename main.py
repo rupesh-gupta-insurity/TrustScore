@@ -895,7 +895,7 @@ COMMERCIAL_PACKAGE_CONFIG = {
 # Auto Insurance Rating Configuration
 AUTO_CONFIG = {
     "driver_age": {
-        "weight": 0.15,
+        "weight": 0.091,
         "score_ranges": [
             (16, 19, 9),      # Very high risk - teen drivers
             (20, 24, 8),      # High risk - young drivers
@@ -906,26 +906,19 @@ AUTO_CONFIG = {
             (76, 999, 8)      # High risk - elderly drivers
         ]
     },
-    "driving_violations": {
-        "weight": 0.25,
-        "options": {
-            "None": 2,                          # Clean record
-            "Speeding (Minor)": 6,              # 1 point, 40% increase
-            "Speeding (Major)": 7,              # 2 points, 55% increase
-            "Illegal Passing": 7,               # 2 points, 55% increase
-            "At-Fault Accident (Minor)": 6,    # 1 point, 40% increase
-            "At-Fault Accident (Major)": 8,    # 3 points, 70% increase
-            "Reckless Driving": 9,              # 4 points, 90% increase
-            "Hit-and-Run (Property)": 9,       # 4 points, 90% increase
-            "Driving with Suspended License": 10, # 8 points, 200% increase
-            "DUI": 10,                          # 12 points, 340% increase
-            "Hit-and-Run (Injury)": 10,        # 12 points, 340% increase
-            "Racing": 10,                       # 10 points, 260% increase
-            "Eluding Arrest": 10                # 10 points, 260% increase
-        }
+    "driving_experience": {
+        "weight": 0.091,
+        "score_ranges": [
+            (0, 1, 9),        # New driver - very high risk
+            (2, 3, 7),        # Limited experience - high risk
+            (4, 7, 5),        # Moderate experience
+            (8, 15, 4),       # Good experience
+            (16, 25, 3),      # Excellent experience
+            (26, 999, 4)      # Very experienced (slight increase for very old experience)
+        ]
     },
     "vehicle_age": {
-        "weight": 0.1,
+        "weight": 0.091,
         "score_ranges": [
             (0, 2, 7),        # New cars - higher theft/comprehensive risk
             (3, 5, 5),        # Recent models - moderate risk
@@ -935,7 +928,7 @@ AUTO_CONFIG = {
         ]
     },
     "vehicle_type": {
-        "weight": 0.12,
+        "weight": 0.091,
         "options": {
             "Sedan": 4,
             "SUV": 5,
@@ -950,42 +943,75 @@ AUTO_CONFIG = {
             "Hybrid": 3
         }
     },
-    "annual_mileage": {
-        "weight": 0.08,
+    "usage_type": {
+        "weight": 0.091,
+        "options": {
+            "Personal": 4,
+            "Commuting": 6,
+            "Commercial": 8,
+            "Rideshare": 7,
+            "Delivery": 8,
+            "Recreational": 3
+        }
+    },
+    "location_risk": {
+        "weight": 0.091,
+        "options": {
+            "Very Low": 2,
+            "Low": 4,
+            "Moderate": 6,
+            "High": 8,
+            "Very High": 10
+        }
+    },
+    "accident_history": {
+        "weight": 0.136,
+        "score_ranges": [
+            (0, 0, 2),        # No accidents
+            (1, 1, 6),        # One accident
+            (2, 2, 8),        # Two accidents
+            (3, 3, 9),        # Three accidents
+            (4, 999, 10)      # Multiple accidents
+        ]
+    },
+    "claim_history": {
+        "weight": 0.091,
+        "score_ranges": [
+            (0, 0, 2),        # No claims
+            (1, 1, 5),        # One claim
+            (2, 2, 7),        # Two claims
+            (3, 3, 8),        # Three claims
+            (4, 999, 10)      # Multiple claims
+        ]
+    },
+    "coverage_type": {
+        "weight": 0.045,
+        "options": {
+            "Liability Only": 3,
+            "Comprehensive": 5,
+            "Full Coverage": 4,
+            "Collision": 4
+        }
+    },
+    "mileage": {
+        "weight": 0.091,
         "score_ranges": [
             (0, 5000, 3),      # Very low mileage
-            (5001, 8000, 4),   # Low mileage - discount eligible
+            (5001, 8000, 4),   # Low mileage
             (8001, 12000, 5),  # Average mileage
             (12001, 15000, 6), # Above average
             (15001, 20000, 7), # High mileage
             (20001, 999999, 9) # Very high mileage
         ]
     },
-    "location_risk": {
-        "weight": 0.1,
+    "driver_behavior": {
+        "weight": 0.091,
         "options": {
-            "Rural": 4,
-            "Suburban": 5,
-            "Urban": 7,
-            "High Crime Area": 9,
-            "Metropolitan": 8
-        }
-    },
-    "claims_history": {
-        "weight": 0.15,
-        "score_ranges": [
-            (0, 0, 2),         # No claims
-            (1, 1, 5),         # One claim
-            (2, 2, 7),         # Two claims
-            (3, 3, 8),         # Three claims
-            (4, 999, 10)       # Multiple claims
-        ]
-    },
-    "defensive_driving_course": {
-        "weight": 0.05,
-        "options": {
-            "Yes": 2,          # 10% discount
-            "No": 5
+            "Excellent": 2,
+            "Good": 4,
+            "Average": 6,
+            "Poor": 8,
+            "Dangerous": 10
         }
     }
 }
@@ -1684,35 +1710,11 @@ class AutoRatingEngine:
                 elif risk_score <= 4:
                     reasons.append(f"Low-risk mature driver: {value} years old")
                     
-            elif factor == "driving_violations":
+            elif factor == "driving_experience":
                 if risk_score >= 8:
-                    reasons.append(f"Serious driving violation: {value}")
-                elif risk_score <= 3:
-                    reasons.append(f"Clean driving record")
-                    
-            elif factor == "vehicle_type":
-                if risk_score >= 8:
-                    reasons.append(f"High-risk vehicle type: {value}")
+                    reasons.append(f"Limited driving experience: {value} years")
                 elif risk_score <= 4:
-                    reasons.append(f"Low-risk vehicle type: {value}")
-                    
-            elif factor == "annual_mileage":
-                if risk_score >= 7:
-                    reasons.append(f"High annual mileage: {value} miles")
-                elif risk_score <= 4:
-                    reasons.append(f"Low annual mileage: {value} miles")
-                    
-            elif factor == "location_risk":
-                if risk_score >= 8:
-                    reasons.append(f"High-risk location: {value}")
-                elif risk_score <= 4:
-                    reasons.append(f"Low-risk location: {value}")
-                    
-            elif factor == "claims_history":
-                if risk_score >= 8:
-                    reasons.append(f"Poor claims history: {value} previous claims")
-                elif risk_score <= 3:
-                    reasons.append(f"Excellent claims history: {value} claims")
+                    reasons.append(f"Experienced driver: {value} years")
                     
             elif factor == "vehicle_age":
                 if risk_score >= 7:
@@ -1720,11 +1722,53 @@ class AutoRatingEngine:
                 elif risk_score <= 4:
                     reasons.append(f"Optimal vehicle age: {value} years old")
                     
-            elif factor == "defensive_driving_course":
-                if value == "Yes":
-                    reasons.append(f"Defensive driving course completed")
-                elif value == "No":
-                    reasons.append(f"No defensive driving course completed")
+            elif factor == "vehicle_type":
+                if risk_score >= 8:
+                    reasons.append(f"High-risk vehicle type: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Low-risk vehicle type: {value}")
+                    
+            elif factor == "usage_type":
+                if risk_score >= 7:
+                    reasons.append(f"High-risk usage: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Low-risk usage: {value}")
+                    
+            elif factor == "location_risk":
+                if risk_score >= 8:
+                    reasons.append(f"High-risk location: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Low-risk location: {value}")
+                    
+            elif factor == "accident_history":
+                if risk_score >= 8:
+                    reasons.append(f"Poor accident history: {value} accidents")
+                elif risk_score <= 3:
+                    reasons.append(f"Clean accident record: {value} accidents")
+                    
+            elif factor == "claim_history":
+                if risk_score >= 8:
+                    reasons.append(f"Poor claims history: {value} previous claims")
+                elif risk_score <= 3:
+                    reasons.append(f"Excellent claims history: {value} claims")
+                    
+            elif factor == "coverage_type":
+                if risk_score >= 6:
+                    reasons.append(f"Higher risk coverage: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Lower risk coverage: {value}")
+                    
+            elif factor == "mileage":
+                if risk_score >= 7:
+                    reasons.append(f"High annual mileage: {value} miles")
+                elif risk_score <= 4:
+                    reasons.append(f"Low annual mileage: {value} miles")
+                    
+            elif factor == "driver_behavior":
+                if risk_score >= 8:
+                    reasons.append(f"Poor driver behavior: {value}")
+                elif risk_score <= 4:
+                    reasons.append(f"Good driver behavior: {value}")
         
         if not reasons:
             reasons.append("Standard risk factors across all categories")
