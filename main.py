@@ -895,19 +895,19 @@ COMMERCIAL_PACKAGE_CONFIG = {
 # Auto Insurance Rating Configuration
 AUTO_CONFIG = {
     "driver_age": {
-        "weight": 0.15,
+        "weight": 0.12,
         "score_ranges": [
             (16, 19, 9),      # Very high risk - teen drivers
             (20, 24, 8),      # High risk - young drivers
-            (25, 35, 4),      # Lower risk - experienced drivers
-            (36, 55, 3),      # Lowest risk - mature drivers
-            (56, 65, 4),      # Slight increase - aging
+            (25, 35, 3),      # Lower risk - experienced drivers (discount eligible)
+            (36, 55, 2),      # Lowest risk - mature drivers (discount eligible)
+            (56, 65, 3),      # Slight increase - aging (discount eligible)
             (66, 75, 6),      # Higher risk - senior drivers
             (76, 999, 8)      # High risk - elderly drivers
         ]
     },
     "driving_violations": {
-        "weight": 0.25,
+        "weight": 0.20,
         "options": {
             "None": 2,                          # Clean record
             "Speeding (Minor)": 6,              # 1 point, 40% increase
@@ -925,7 +925,7 @@ AUTO_CONFIG = {
         }
     },
     "vehicle_age": {
-        "weight": 0.1,
+        "weight": 0.08,
         "score_ranges": [
             (0, 2, 7),        # New cars - higher theft/comprehensive risk
             (3, 5, 5),        # Recent models - moderate risk
@@ -935,7 +935,7 @@ AUTO_CONFIG = {
         ]
     },
     "vehicle_type": {
-        "weight": 0.12,
+        "weight": 0.10,
         "options": {
             "Sedan": 4,
             "SUV": 5,
@@ -954,7 +954,7 @@ AUTO_CONFIG = {
         "weight": 0.08,
         "score_ranges": [
             (0, 5000, 3),      # Very low mileage
-            (5001, 8000, 4),   # Low mileage - discount eligible
+            (5001, 8000, 3),   # Low mileage - discount eligible (5% discount)
             (8001, 12000, 5),  # Average mileage
             (12001, 15000, 6), # Above average
             (15001, 20000, 7), # High mileage
@@ -962,7 +962,7 @@ AUTO_CONFIG = {
         ]
     },
     "location_risk": {
-        "weight": 0.1,
+        "weight": 0.09,
         "options": {
             "Rural": 4,
             "Suburban": 5,
@@ -974,7 +974,7 @@ AUTO_CONFIG = {
     "claims_history": {
         "weight": 0.15,
         "score_ranges": [
-            (0, 0, 2),         # No claims
+            (0, 0, 2),         # No claims - accident-free record (40% discount)
             (1, 1, 5),         # One claim
             (2, 2, 7),         # Two claims
             (3, 3, 8),         # Three claims
@@ -982,9 +982,47 @@ AUTO_CONFIG = {
         ]
     },
     "defensive_driving_course": {
-        "weight": 0.05,
+        "weight": 0.04,
         "options": {
             "Yes": 2,          # 10% discount
+            "No": 5
+        }
+    },
+    "good_student_discount": {
+        "weight": 0.04,
+        "options": {
+            "Yes": 2,          # 35% discount - GPA ≥ 3.0 or top 20% class rank
+            "No": 5,
+            "Not Applicable": 5  # Not a student
+        }
+    },
+    "safety_equipment": {
+        "weight": 0.03,
+        "options": {
+            "Comprehensive": 2,  # Anti-theft, airbags, etc. (5% discount)
+            "Basic": 4,
+            "Minimal": 6,
+            "None": 8
+        }
+    },
+    "multi_car_policy": {
+        "weight": 0.03,
+        "options": {
+            "Yes": 2,          # 30% discount - multiple cars under same policy
+            "No": 6
+        }
+    },
+    "bundling_discount": {
+        "weight": 0.02,
+        "options": {
+            "Yes": 2,          # 25% discount - home and auto bundled
+            "No": 5
+        }
+    },
+    "telematics_program": {
+        "weight": 0.02,
+        "options": {
+            "Yes": 2,          # 30% discount - safe driving tracked via app/device
             "No": 5
         }
     }
@@ -1722,9 +1760,39 @@ class AutoRatingEngine:
                     
             elif factor == "defensive_driving_course":
                 if value == "Yes":
-                    reasons.append(f"Defensive driving course completed")
+                    reasons.append(f"Defensive driving course completed (discount applied)")
                 elif value == "No":
                     reasons.append(f"No defensive driving course completed")
+                    
+            elif factor == "good_student_discount":
+                if value == "Yes":
+                    reasons.append(f"Good student discount applied (GPA ≥ 3.0)")
+                elif value == "No":
+                    reasons.append(f"Good student discount not applicable")
+                    
+            elif factor == "safety_equipment":
+                if risk_score <= 3:
+                    reasons.append(f"Comprehensive safety equipment (anti-theft, airbags)")
+                elif risk_score >= 6:
+                    reasons.append(f"Minimal safety equipment")
+                    
+            elif factor == "multi_car_policy":
+                if value == "Yes":
+                    reasons.append(f"Multi-car policy discount applied")
+                elif value == "No":
+                    reasons.append(f"Single car policy")
+                    
+            elif factor == "bundling_discount":
+                if value == "Yes":
+                    reasons.append(f"Home and auto bundling discount applied")
+                elif value == "No":
+                    reasons.append(f"No bundling discount")
+                    
+            elif factor == "telematics_program":
+                if value == "Yes":
+                    reasons.append(f"Telematics safe driving program enrolled")
+                elif value == "No":
+                    reasons.append(f"No telematics program")
         
         if not reasons:
             reasons.append("Standard risk factors across all categories")
